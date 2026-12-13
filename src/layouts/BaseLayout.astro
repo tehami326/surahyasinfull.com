@@ -68,7 +68,7 @@ const ld = noindex ? [] : [websiteSchema(), ...(seo ? [webPageSchema(seo)] : [])
 <html
   lang="en"
   dir="ltr"
-  data-theme="light"
+  data-theme="dark"
   data-tr={defaultTranslation}
   data-tr-default={defaultTranslation}
   data-tr-available={translations.length ? translations.join(' ') : undefined}
@@ -81,7 +81,7 @@ const ld = noindex ? [] : [websiteSchema(), ...(seo ? [webPageSchema(seo)] : [])
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Before HeadBootstrap, which points both at the site's own theme. -->
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <HeadBootstrap />
     <title>{title}</title>

@@ -7,11 +7,11 @@
 <script is:inline>
   (function () {
     var d = document.documentElement;
-    // Light for everyone until they pick dark with the toggle. The system
-    // dark-mode setting is deliberately ignored (owner's decision).
-    var theme = 'light';
+    // Dark for everyone until they pick light with the toggle. The system
+    // colour-scheme setting is deliberately ignored (owner's decision).
+    var theme = 'dark';
     try {
-      if (localStorage.getItem('sy:theme') === 'dark') theme = 'dark';
+      if (localStorage.getItem('sy:theme') === 'light') theme = 'light';
     } catch (e) {}
     d.setAttribute('data-theme', theme);
     // Both theme-color tags (light/dark OS) follow the site's own theme.

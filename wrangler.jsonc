@@ -1,0 +1,16 @@
+// Cloudflare Workers config: this Astro site is fully static, so no adapter or
+// Worker code is needed. Wrangler uploads dist/ as static assets.
+// Deploy with: npm run deploy
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "surahyasinfull",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist",
+    // Serve dist/404.html with a 404 status for unknown URLs (Astro docs:
+    // Workers need this setting to use a custom 404 page).
+    "not_found_handling": "404-page",
+    // /about -> /about/ (matches trailingSlash: 'always' in astro.config.mjs).
+    "html_handling": "auto-trailing-slash"
+  }
+}

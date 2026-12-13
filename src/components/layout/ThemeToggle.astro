@@ -2,7 +2,7 @@
 // Light/dark switch. The current theme is already on <html> (HeadBootstrap),
 // so the icons are chosen with CSS and the button works with no flash.
 ---
-<button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to dark theme">
+<button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to light theme">
   <!-- Moon: shown in light mode -->
   <svg class="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
@@ -24,7 +24,7 @@
 
   const setThemeColor = (theme: string) =>
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#fafafa'));
-  setThemeColor(root.dataset.theme ?? 'light');
+  setThemeColor(root.dataset.theme ?? 'dark');
 
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
     label(btn);
