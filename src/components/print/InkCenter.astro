@@ -1,0 +1,33 @@
+---
+// Centres big Arabic glyphs on their actual ink, not their line box (Amiri
+// Quran's tall ascent otherwise pushes يس low). Elements marked
+// [data-ink-center] are moved so their ink centre sits at data-y (fraction of
+// the parent's height, default 0.5) and the parent's horizontal centre.
+// Sets <html data-ink-ready> when done; the image generator waits for it.
+---
+<script is:inline>
+  document.fonts.ready.then(function () {
+    var ctx = document.createElement('canvas').getContext('2d');
+    document.querySelectorAll('[data-ink-center]').forEach(function (el) {
+      var cs = getComputedStyle(el);
+      var size = parseFloat(cs.fontSize);
+      ctx.font = cs.fontSize + ' ' + cs.fontFamily;
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      var m = ctx.measureText(el.textContent);
+      // Line-height is 1, so the baseline sits half the leftover space below
+      // the font's ascent.
+      var asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+      var baseline = (size - (asc + desc)) / 2 + asc;
+      var inkMid = baseline + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
+      var inkX = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      var parent = el.parentElement.getBoundingClientRect();
+      var box = el.getBoundingClientRect();
+      var targetY = parent.top + parent.height * parseFloat(el.dataset.y || '0.5');
+      var dy = targetY - (box.top + inkMid);
+      var dx = parent.left + parent.width / 2 - (box.left + box.width / 2 + inkX);
+      el.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+    });
+    document.documentElement.setAttribute('data-ink-ready', '');
+  });
+</script>

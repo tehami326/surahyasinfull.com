@@ -1,0 +1,38 @@
+---
+import { splitFootnoteMarkers } from '../../lib/format';
+import { splitFootnotes, type TranslationLang } from '../../lib/surahs';
+
+interface Props {
+  lang: TranslationLang;
+  text: string;
+  footnotes?: string;
+  /** Unique prefix for footnote anchors, e.g. "36-12". */
+  idBase: string;
+}
+
+const { lang, text, footnotes, idBase } = Astro.props;
+// Every footnote is shown exactly as published (owner's decision: never
+// remove any), collapsed under a small "Notes" toggle to keep the page clean.
+const notes = splitFootnotes(footnotes);
+const parts = splitFootnoteMarkers(text);
+const dir = lang === 'ur' ? 'rtl' : 'ltr';
+const fnId = (mark: string) => `fn-${idBase}-${lang}-${mark}`;
+---
+<div data-tr-lang={lang} lang={lang} dir={dir} class="translation">
+  <p data-tr-text>{parts.map((p) =>
+    p.type === 'text' ? p.value : <sup><a href={`#${fnId(p.value)}`} class="text-link" aria-label={`Translator’s note ${p.value}`}>[{p.value}]</a></sup>
+  )}</p>
+  {notes.length > 0 && (
+    <details class="notes" data-notes>
+      <summary lang="en" dir="ltr" class="inline-flex min-h-6 cursor-pointer list-none items-center gap-1 rounded-sm py-0.5 font-sans text-xs text-mute hover:text-ink [&::-webkit-details-marker]:hidden">
+        <svg class="size-3 transition-transform [details[open]_&]:rotate-180" aria-hidden="true"><use href="#i-chevron" /></svg>
+        Notes ({notes.length})
+      </summary>
+      <ol class="mt-1 space-y-1 border-s-2 border-hairline ps-3 text-[0.85em] leading-relaxed text-mute">
+        {notes.map((n) => (
+          <li id={fnId(n.mark)} class="list-none"><span class="font-mono text-xs">[{n.mark}]</span> {n.text}</li>
+        ))}
+      </ol>
+    </details>
+  )}
+</div>

@@ -1,0 +1,37 @@
+---
+// Accessible FAQ accordion (native <details>, one <h3> per question). Answers
+// are in the HTML at build time. The same items feed faqSchema(), so the
+// visible text and the FAQPage JSON-LD always match.
+import type { FaqItem } from '../../data/faq';
+interface Props {
+  faqs: FaqItem[];
+  title?: string;
+  id?: string;
+}
+const { faqs, title = 'Frequently asked questions', id = 'faq' } = Astro.props;
+---
+<section aria-labelledby={`${id}-title`} id={id}>
+  <h2 id={`${id}-title`} class="text-heading-lg">{title}</h2>
+  <div class="mt-6 divide-y divide-hairline border-y border-hairline">
+    {faqs.map((f) => (
+      <details class="group" data-faq>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link [&::-webkit-details-marker]:hidden">
+          <h3 class="text-base font-medium" data-faq-q>{f.q}</h3>
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="size-4 shrink-0 text-mute transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+        </summary>
+        <div class="faq-answer pb-5 text-base leading-7" data-faq-a set:html={f.html} />
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  .faq-answer :global(a) {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .faq-answer :global([lang='ar']) {
+    font-family: var(--font-quran);
+    font-size: 1.15em;
+  }
+</style>

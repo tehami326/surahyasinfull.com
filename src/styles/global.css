@@ -1,0 +1,518 @@
+@import "tailwindcss";
+
+/* Dark mode follows <html data-theme="dark">, set before first paint by HeadBootstrap. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ------------------------------------------------------------------ */
+/* Design tokens from DESIGN.md. Light values are the defaults; the   */
+/* dark theme overrides the same variables further down.              */
+/* Spacing uses Tailwind's default 4px base, which matches DESIGN.md  */
+/* (4, 8, 12, 16, 24, 32, 40, 64, 96, 128 = 1, 2, 3, 4, 6, 8, 10, 16, 24, 32). */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-primary: #171717;
+  --color-on-primary: #ffffff;
+  --color-ink: #171717;
+  --color-body: #4d4d4d;
+  /* DESIGN.md mute (#8f8f8f) is 3.2:1 on canvas, which fails WCAG AA for
+     small text. Darkened to 4.7:1. */
+  --color-mute: #707070;
+  --color-faint: #a1a1a1;
+  --color-hairline: #ebebeb;
+  --color-hairline-soft: #f2f2f2;
+  --color-canvas: #fafafa;
+  --color-elevated: #ffffff;
+  /* Text links use DESIGN.md link-deep: #0070f3 is only 4.4:1 on canvas. */
+  --color-link: #0761d1;
+  --color-link-soft: #d3e5ff;
+  --color-focus: #0070f3;
+  --color-error: #c50000;
+  --color-warning: #ab570a;
+  --color-warning-soft: #ffefcf;
+  --color-highlight: #fff6d6; /* current-verse highlight while audio plays */
+
+  /* Mesh-gradient stops: used only in the surah title block. */
+  --color-mesh-blue: #007cf0;
+  --color-mesh-cyan: #00dfd8;
+  --color-mesh-violet: #7928ca;
+  --color-mesh-pink: #ff0080;
+  --color-mesh-amber: #f9cb28;
+
+  --text-display: 3rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.05em; /* -2.4px at 48px */
+  --text-display--font-weight: 600;
+  --text-heading-lg: 2rem;
+  --text-heading-lg--line-height: 2.5rem;
+  --text-heading-lg--letter-spacing: -0.04em; /* -1.28px */
+  --text-heading-lg--font-weight: 600;
+  --text-heading-md: 1.25rem;
+  --text-heading-md--line-height: 1.75rem;
+  --text-heading-md--letter-spacing: -0.02em; /* -0.4px */
+  --text-heading-md--font-weight: 600;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--letter-spacing: -0.02em;
+  --text-label--font-weight: 500;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--font-weight: 500;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 100px;
+
+  --shadow-whisper: 0 1px 1px rgb(0 0 0 / 0.04);
+  --shadow-float: 0 2px 2px rgb(0 0 0 / 0.04), 0 8px 16px -4px rgb(0 0 0 / 0.08);
+
+  --container-page: 75rem; /* ~1200px */
+  --container-reading: 48rem;
+}
+
+/* Font families. `inline` so the utilities point at the runtime variables,
+   which lets reading settings swap the Quran font without a reload. */
+@theme inline {
+  --font-sans: var(--font-geist), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-quran: var(--quran-face);
+  --font-urdu: var(--font-nastaliq), serif;
+  --font-hindi: var(--font-devanagari), sans-serif;
+}
+
+@layer base {
+  :root {
+    --quran-face: var(--font-amiri-quran), serif;
+    /* Reading-size variables, changed by reading settings (phase 4). */
+    --arabic-size: 1.75rem;
+    --translation-size: 1rem;
+    color-scheme: light;
+  }
+
+  [data-arfont="simple"] {
+    --quran-face: var(--font-scheherazade), serif;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-primary: #ededed;
+    --color-on-primary: #0a0a0a;
+    --color-ink: #ededed;
+    --color-body: #a1a1a1;
+    --color-mute: #8f8f8f;
+    --color-faint: #6b6b6b;
+    --color-hairline: #262626;
+    --color-hairline-soft: #1a1a1a;
+    --color-canvas: #0a0a0a;
+    --color-elevated: #111111;
+    --color-link: #52a8ff;
+    --color-link-soft: #0a2a50;
+    --color-focus: #52a8ff;
+    --color-error: #ff6166;
+    --color-warning: #f5a623;
+    --color-warning-soft: #2e1f05;
+    --color-highlight: #2a230d;
+    --shadow-whisper: 0 1px 1px rgb(0 0 0 / 0.4);
+    --shadow-float: 0 2px 2px rgb(0 0 0 / 0.4), 0 8px 16px -4px rgb(0 0 0 / 0.6);
+  }
+
+  html {
+    @apply bg-canvas font-sans text-body antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  h1, h2, h3, h4 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Anchored verses should clear the sticky header. */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* Project utilities */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 1.5rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-mute);
+}
+
+/* Small, stable component API (DESIGN.md buttons + cards). */
+@layer components {
+  /* 6px square app/nav button */
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-sm px-3 text-label whitespace-nowrap transition-colors;
+  }
+  .btn-primary {
+    @apply bg-primary text-on-primary hover:opacity-90;
+  }
+  .btn-ghost {
+    @apply border border-hairline bg-elevated text-ink hover:bg-hairline-soft;
+  }
+  /* Marketing pill CTA */
+  .btn-pill {
+    @apply rounded-pill px-5 min-h-11 text-base font-medium;
+  }
+  /* Circular icon button (44px hit area) */
+  .icon-btn {
+    @apply inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-hairline-soft;
+  }
+  .card {
+    @apply rounded-md border border-hairline bg-elevated p-6;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reading: which translation shows is decided by attributes on <html>, */
+/* so switching needs no reload and no layout work in JavaScript.      */
+/*   data-tr="en|ur|hi"   active translation                           */
+/*   data-mode="arabic"   Arabic-only mode                             */
+/* ------------------------------------------------------------------ */
+@layer components {
+  [data-tr-lang] {
+    display: none;
+  }
+  html[data-tr="en"] [data-tr-lang="en"],
+  html[data-tr="ur"] [data-tr-lang="ur"],
+  html[data-tr="hi"] [data-tr-lang="hi"] {
+    display: block;
+  }
+  html[data-mode="arabic"] [data-tr-lang],
+  html[data-mode="arabic"] [data-translit] {
+    display: none;
+  }
+  html:not([data-translit-on]) [data-translit] {
+    display: none;
+  }
+
+  .quran-text {
+    font-family: var(--quran-face);
+    font-size: var(--arabic-size);
+    line-height: 2.2;
+    color: var(--color-ink);
+    text-align: right;
+    /* Keep the font's own shaping; never synthesise bold/italic on Quran text. */
+    font-synthesis: none;
+    word-spacing: 0.05em;
+  }
+
+  /* Verse-end marker: U+06DD with Arabic-Indic digits; Amiri Quran and
+     Scheherazade New both draw the number inside the ornament. */
+  .ayah-end {
+    font-family: var(--quran-face);
+    white-space: nowrap;
+    color: var(--color-ink);
+  }
+
+  .translation {
+    font-size: var(--translation-size);
+    line-height: 1.75;
+    color: var(--color-body);
+  }
+  .translation:lang(ur) {
+    font-family: var(--font-nastaliq), serif;
+    font-size: calc(var(--translation-size) * 1.15);
+    line-height: 2.6; /* Nastaliq is tall */
+    padding-block: 0.25em;
+    text-align: right;
+  }
+  .translation:lang(hi) {
+    font-family: var(--font-devanagari), sans-serif;
+    line-height: 1.9;
+  }
+  .translation sup a {
+    color: var(--color-link);
+    text-decoration: none;
+    padding-inline: 0.1em;
+  }
+
+  /* Current verse (or Bismillah) while audio plays. */
+  [data-playing] {
+    background: var(--color-highlight);
+  }
+
+  /* Keep the fixed audio bar from covering the end of the page. */
+  body:has([data-player]) {
+    padding-bottom: 4.5rem;
+  }
+}
+
+/* Long-form text we write ourselves (about, legal, benefits). Scoped, so it
+   never touches the reading page. */
+@layer components {
+  .prose-site {
+    @apply text-base leading-7 text-body;
+  }
+  .prose-site > * + * {
+    margin-top: 1.25rem;
+  }
+  .prose-site h2 {
+    @apply mt-12 text-heading-lg;
+  }
+  .prose-site h3 {
+    @apply mt-8 text-heading-md;
+  }
+  .prose-site a {
+    @apply text-link underline underline-offset-2;
+  }
+  .prose-site ul {
+    @apply list-disc ps-6;
+  }
+  .prose-site ol {
+    @apply list-decimal ps-6;
+  }
+  .prose-site li + li {
+    margin-top: 0.5rem;
+  }
+  .prose-site strong {
+    @apply font-semibold text-ink;
+  }
+}
+
+/* Off-screen verses skip layout and paint until they come near the viewport.
+   Arabic and Nastaliq shaping is expensive; this keeps first load fast on
+   low-end phones. "auto" remembers each verse's real height once seen, and
+   the text stays findable with Ctrl+F. */
+@layer base {
+  [data-verse] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+  }
+  html[data-cv-off] [data-verse] {
+    content-visibility: visible;
+  }
+}
+
+/* ---- Reading views (Mushaf / Verse by verse / Virtues) -------------------
+   <html data-view> is set before first paint (HeadBootstrap), so only the
+   chosen panel is ever laid out: no flash and no wasted layout work. */
+@layer base {
+  html[data-view] [data-panel] {
+    display: none;
+  }
+  html[data-view="mushaf"] [data-panel="mushaf"],
+  html[data-view="verses"] [data-panel="verses"],
+  html[data-view="virtues"] [data-panel="virtues"] {
+    display: block;
+  }
+  html[data-view="virtues"] #bismillah {
+    display: none;
+  }
+  [data-panel]:focus {
+    outline: none;
+  }
+
+  /* Sticky header (4rem) + sticky control bar (~5.75rem) sit above jump targets. */
+  html[data-views] [data-verse],
+  html[data-views] [data-m],
+  html[data-views] #bismillah,
+  html[data-views] [id^="fn-"] {
+    scroll-margin-top: 10.25rem;
+  }
+
+  /* Control bar: show the name of the current translation. */
+  [data-tr-label] {
+    display: none;
+  }
+  html:not([data-mode="arabic"])[data-tr="en"] [data-tr-label="en"],
+  html:not([data-mode="arabic"])[data-tr="ur"] [data-tr-label="ur"],
+  html:not([data-mode="arabic"])[data-tr="hi"] [data-tr-label="hi"],
+  html[data-mode="arabic"] [data-tr-label="arabic"] {
+    display: inline;
+  }
+
+  /* Mushaf view: continuous justified Arabic like a printed page. */
+  .mushaf-text {
+    font-family: var(--quran-face);
+    font-size: var(--arabic-size);
+    line-height: 2.3;
+    text-align: justify;
+    text-align-last: start;
+    color: var(--color-ink);
+    font-synthesis: none;
+  }
+  .mushaf-text a.ayah-end {
+    text-decoration: none;
+    border-radius: 999px;
+  }
+  .mushaf-text a.ayah-end:hover {
+    color: var(--color-link);
+  }
+  [data-mushaf-section] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+  html[data-cv-off] [data-mushaf-section] {
+    content-visibility: visible;
+  }
+  /* Verse being recited, or just jumped to, inside the mushaf text. */
+  [data-m][data-playing],
+  [data-m][data-flash] {
+    background: var(--color-highlight);
+    border-radius: 6px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  [data-verse][data-flash] {
+    background: var(--color-highlight);
+  }
+  [data-m] {
+    transition: background-color 0.4s;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* PDF reader (/surah-yasin-pdf/, src/scripts/pdf-viewer.ts)           */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .pdf-frame {
+    display: flex;
+    flex-direction: column;
+    overflow: clip; /* clip, not hidden: keeps the toolbar sticky */
+    border: 1px solid var(--color-hairline);
+    border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
+    background: var(--color-elevated);
+  }
+  /* Phones: the reader runs edge to edge. */
+  @media (width < 40rem) {
+    .pdf-frame {
+      border-inline: 0;
+      border-radius: 0;
+    }
+  }
+  .pdf-toolbar {
+    position: sticky;
+    top: 4rem; /* under the site header */
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 3rem;
+    padding-inline: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--color-hairline);
+    background: color-mix(in srgb, var(--color-elevated) 94%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .pdf-scroller {
+    position: relative;
+    container-type: inline-size;
+    /* Fill the rest of the first screen (header, title, tabs, toolbar above). */
+    height: max(24rem, calc(100dvh - 16.25rem));
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #e7e5e0;
+  }
+  @media (width >= 40rem) {
+    .pdf-scroller {
+      height: max(24rem, calc(100dvh - 17.75rem));
+    }
+  }
+  html[data-theme="dark"] .pdf-scroller {
+    background: #1c1c1c;
+  }
+  .pdf-scroller:focus-visible {
+    outline-offset: -2px;
+  }
+  .pdf-pages {
+    display: grid;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    min-width: min-content;
+  }
+  .pdf-page {
+    position: relative;
+    /* Final size is set by the script; this matches it before the script runs. */
+    width: var(--pw, min(793.7px, calc(100cqw - 32px)));
+    aspect-ratio: 595.28 / 841.89;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 14px rgb(0 0 0 / 0.06);
+  }
+  .pdf-page canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .pdf-status {
+    position: absolute;
+    top: 0.75rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--color-elevated);
+    color: var(--color-body);
+    font-size: 0.75rem;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+    white-space: nowrap;
+  }
+  .pdf-status[hidden] {
+    display: none;
+  }
+  /* Full screen: the real API, or (iPhone) the viewer covering the screen. */
+  .pdf-frame:fullscreen,
+  .pdf-frame[data-fs] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .pdf-frame:fullscreen .pdf-toolbar,
+  .pdf-frame[data-fs] .pdf-toolbar {
+    position: static;
+  }
+  .pdf-frame:fullscreen .pdf-scroller,
+  .pdf-frame[data-fs] .pdf-scroller {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  html[data-pdf-fs] {
+    overflow: hidden;
+  }
+}
+
+/* Verse pages (/ayat/N/) show every translation, whatever the reading settings say. */
+html [data-all-translations] [data-tr-lang] {
+  display: block !important;
+}

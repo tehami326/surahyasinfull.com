@@ -1,0 +1,43 @@
+---
+// Light/dark switch. The current theme is already on <html> (HeadBootstrap),
+// so the icons are chosen with CSS and the button works with no flash.
+---
+<button type="button" class="icon-btn" data-theme-toggle aria-label="Switch to dark theme">
+  <!-- Moon: shown in light mode -->
+  <svg class="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+  </svg>
+  <!-- Sun: shown in dark mode -->
+  <svg class="hidden size-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+</button>
+
+<script>
+  const root = document.documentElement;
+
+  function label(btn: HTMLElement) {
+    const dark = root.dataset.theme === 'dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  const setThemeColor = (theme: string) =>
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#fafafa'));
+  setThemeColor(root.dataset.theme ?? 'light');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    label(btn);
+    btn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      setThemeColor(next);
+      try {
+        localStorage.setItem('sy:theme', next);
+      } catch {
+        /* storage blocked: the choice lasts for this page only */
+      }
+      document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach(label);
+    });
+  });
+</script>

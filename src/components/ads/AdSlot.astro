@@ -1,0 +1,37 @@
+---
+// One AdSense unit in a box of reserved height, so the page never jumps when
+// the ad loads (no layout shift). Renders nothing unless ads are switched on in
+// src/config/site.ts. Only ever placed BETWEEN verses, never inside one.
+import { ADS, adsOn, type AdPosition } from '../../config/site';
+
+interface Props {
+  position: AdPosition;
+  /** Reserved height in px: [mobile, desktop]. */
+  height?: [number, number];
+  class?: string;
+}
+
+const { position, height = [280, 280], class: className } = Astro.props;
+const slot = ADS.slots[position];
+const show = adsOn() && slot !== '';
+---
+{show && (
+  <aside
+    data-ad={position}
+    aria-label="Advertisement"
+    data-nosnippet
+    class:list={['my-6 flex flex-col items-center', className]}
+    style={`--ad-h-sm:${height[0]}px;--ad-h-lg:${height[1]}px`}
+  >
+    <p class="eyebrow mb-2 text-[11px]">Advertisement</p>
+    <div class="w-full min-h-(--ad-h-sm) overflow-hidden lg:min-h-(--ad-h-lg)">
+      <ins
+        class="adsbygoogle block"
+        data-ad-client={ADS.client}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+    </div>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+)}

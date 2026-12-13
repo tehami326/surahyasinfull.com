@@ -1,0 +1,56 @@
+---
+import SurahLayout from '../../layouts/SurahLayout.astro';
+import RelatedLinks from '../../components/content/RelatedLinks.astro';
+import Credits from '../../components/content/Credits.astro';
+import { AUDIO_HOSTS, RECITERS, audioUrl } from '../../config/audio';
+import { PAGES } from '../../config/seo';
+import { audioSchema } from '../../lib/schema';
+import { availableTranslations, getSurah } from '../../lib/surahs';
+
+const surah = getSurah('yasin');
+const langs = availableTranslations(surah.data);
+const hosts = [...new Set(RECITERS.map((r) => AUDIO_HOSTS[r.host].name))];
+---
+<SurahLayout
+  slug="yasin"
+  seo={PAGES.audio}
+  schema={RECITERS.map((r) =>
+    audioSchema({
+      name: `Surah Yasin recited by ${r.name}`,
+      description: `The full Surah Yasin (${surah.data.meta.verses} verses), ${r.style === 'Mujawwad' ? 'Mujawwad' : 'Murattal'} recitation by ${r.name}, played verse by verse with the Arabic text.`,
+      reciter: r.name,
+      url: `/surah-yasin-audio/#reciter-${r.id}`,
+      firstFile: audioUrl(r, surah.data.surah, 1, surah.data.meta.globalAyahStart),
+    }),
+  )}
+>
+  <section slot="intro" class="container-page" aria-labelledby="reciters-title">
+    <div class="mx-auto max-w-(--container-reading) pt-10">
+      <p class="text-base leading-7">
+        Choose a reciter to hear the whole surah from the Bismillah to the last verse. Each verse is highlighted as it is
+        recited, and the page follows along. You can also start from any verse with its play button, repeat a verse to
+        help with memorising, or slow the recitation down.
+      </p>
+      <h2 id="reciters-title" class="mt-8 text-heading-md">Reciters</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+        {RECITERS.map((r) => (
+          <li id={`reciter-${r.id}`} class="flex items-center justify-between gap-3 rounded-md border border-hairline bg-elevated p-4">
+            <div>
+              <p class="text-label text-ink">{r.name}</p>
+              <p class="text-sm text-mute">{r.style === 'Mujawwad' ? 'Mujawwad (melodious style)' : 'Murattal (measured style)'}</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-pill shrink-0" data-pick-reciter={r.id} aria-label={`Play Surah Yasin by ${r.name}`}>
+              <svg class="size-4" aria-hidden="true"><use href="#i-play" /></svg> Play
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-3 text-xs leading-5 text-mute">
+        Recordings are streamed from {hosts.join(' and ')}. Each recitation remains the work of its reciter.
+      </p>
+    </div>
+  </section>
+
+  <RelatedLinks current="/surah-yasin-audio/" />
+  <Credits data={surah.data} langs={langs} />
+</SurahLayout>

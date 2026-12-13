@@ -1,0 +1,268 @@
+---
+// Mushaf-style print document for the Arabic-only PDF.
+//
+// Our own design (frame, header box, numbering), built from the Tanzil
+// Uthmani text and the Amiri Quran font. No scans or page images.
+//
+// How it works: the verses are rendered once as plain text (#source, which
+// scripts/check-dist.mjs also checks against the data). After the fonts load,
+// the script below measures where the browser breaks the lines, then builds
+// A4 pages with a FIXED number of lines each (page 1: header + Bismillah +
+// 12 lines; then 15 lines a page). Every line is justified edge to edge, like
+// a printed mushaf. Finally it proves every verse is still word-for-word
+// identical and in order; scripts/generate-pdfs.mjs refuses to print if not.
+import { Font } from 'astro:assets';
+import '../../styles/global.css';
+import { SITE } from '../../config/site';
+import { toArabicDigits } from '../../lib/format';
+import type { SurahData } from '../../lib/surahs';
+
+interface Props {
+  data: SurahData;
+  title: string;
+  tanzilNotice: string;
+}
+
+const { data, title, tanzilNotice } = Astro.props;
+const m = data.meta;
+const place = m.revelation === 'Meccan' ? 'مكية' : 'مدنية';
+// Header box parts, separated by small stars (a "·" would read as Arabic zero).
+const headerParts = [`سورة ${m.nameArabic}`, toArabicDigits(data.surah), place, toArabicDigits(m.verses)];
+
+// Page geometry (mm). A4 = 210 x 297.
+const LINES = 15;
+const LINE_H = 16.4; // mm per line
+const TEXT_W = 164; // mm
+const TEXT_TOP = 24; // mm from the top of the page
+const config = { lines: LINES, firstPageLines: LINES - 3, lineH: LINE_H };
+
+// Eight-pointed star (the site's mark), centred on 0,0, radius ~1.
+const star = 'M0 -1L.26 -.63L.71 -.71L.63 -.26L1 0L.63 .26L.71 .71L.26 .63L0 1L-.26 .63L-.71 .71L-.63 .26L-1 0L-.63 -.26L-.71 -.71L-.26 -.63Z';
+const ornaments: [number, number, number][] = [
+  [11.5, 11.5, 2.6], [198.5, 11.5, 2.6], [11.5, 285.5, 2.6], [198.5, 285.5, 2.6],
+  [105, 11.5, 1.5], [105, 285.5, 1.5], [11.5, 148.5, 1.5], [198.5, 148.5, 1.5],
+];
+---
+<html lang="ar" dir="rtl" data-mushaf-pdf>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <Font cssVariable="--font-amiri-quran" preload />
+    <Font cssVariable="--font-geist" />
+    <style is:inline set:html={`:root{--lineH:${LINE_H}mm;--textW:${TEXT_W}mm;--textTop:${TEXT_TOP}mm}`}></style>
+    <style is:inline>
+      @page { size: A4; margin: 0; }
+      html, body { margin: 0; background: #fff; color: #171717; }
+      .q { font-family: var(--font-amiri-quran), serif; font-size: 21.5pt; font-synthesis: none; }
+      /* Measuring area: same width and font as a printed line. */
+      #source { position: absolute; top: 0; right: 0; width: var(--textW); line-height: var(--lineH); text-align: right; visibility: hidden; }
+      .ayah, .tok { white-space: nowrap; }
+      .page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+      .frame { position: absolute; inset: 0; width: 210mm; height: 297mm; }
+      .text { position: absolute; top: var(--textTop); right: calc((210mm - var(--textW)) / 2); width: var(--textW); }
+      .slot { height: var(--lineH); line-height: var(--lineH); white-space: nowrap; overflow: visible; }
+      .line { white-space: normal; text-align: justify; text-align-last: justify; }
+      .line.last { text-align-last: center; }
+      .center { text-align: center; }
+      .header { height: calc(var(--lineH) * 2); display: flex; align-items: center; justify-content: center; }
+      .header-box {
+        width: 78%; height: calc(var(--lineH) * 1.45); display: flex; align-items: center; justify-content: center;
+        border: 0.6mm double #2b2b2b; border-radius: 3mm; background: #f6f3ec; outline: 0.25mm solid #2b2b2b; outline-offset: 1.1mm;
+        font-size: 17pt; line-height: 1; gap: 5mm;
+      }
+      .header-box .name { font-size: 22pt; }
+      .header-box .sep { width: 2.6mm; height: 2.6mm; }
+      .pno { position: absolute; bottom: 17mm; left: 0; right: 0; text-align: center; font-size: 13pt; line-height: 1; }
+      .credits { padding: 20mm 18mm; font-family: var(--font-geist), sans-serif; font-size: 10pt; line-height: 1.55; direction: ltr; text-align: left; }
+      .credits h2 { font-size: 14pt; font-weight: 600; margin: 0 0 3mm; }
+      .credits h3 { font-size: 11pt; font-weight: 600; margin: 6mm 0 1mm; }
+      .credits pre { white-space: pre-wrap; font-size: 7.5pt; line-height: 1.45; font-family: var(--font-geist), sans-serif; }
+    </style>
+  </head>
+  <body data-print-list>
+    <template id="frame-tpl">
+      <svg class="frame" viewBox="0 0 210 297" aria-hidden="true">
+        <rect x="8" y="8" width="194" height="281" rx="2.5" fill="#f6f3ec" stroke="#2b2b2b" stroke-width="0.7" />
+        <rect x="15" y="15" width="180" height="267" rx="1.2" fill="#fff" stroke="#2b2b2b" stroke-width="0.35" />
+        <rect x="9.6" y="9.6" width="190.8" height="277.8" rx="2" fill="none" stroke="#2b2b2b" stroke-width="0.2" />
+        <rect x="13.4" y="13.4" width="183.2" height="270.2" rx="1.6" fill="none" stroke="#2b2b2b" stroke-width="0.2" />
+        {ornaments.map(([x, y, r]) => (
+          <path d={star} transform={`translate(${x} ${y}) scale(${r})`} fill="#2b2b2b" />
+        ))}
+      </svg>
+    </template>
+
+    <!-- The text, once, in reading order (checked by scripts/check-dist.mjs). -->
+    <div id="source" class="q" lang="ar" dir="rtl">
+      {data.verses.map((v) => (
+        <>
+          <span data-ar data-n={v.n}>{v.ar}</span>{' '}<span class="ayah" data-mark={v.n}>{'۝' + toArabicDigits(v.n)}</span>{' '}
+        </>
+      ))}
+    </div>
+    <div id="bismillah-src" hidden>{data.bismillah}</div>
+    <template id="header-tpl">
+      <div class="header-box">
+        {headerParts.map((part, i) => (
+          <>
+            {i > 0 && <svg class="sep" viewBox="-1 -1 2 2" aria-hidden="true"><path d={star} fill="#2b2b2b" /></svg>}
+            <span class:list={[i === 0 && 'name']}>{part}</span>
+          </>
+        ))}
+      </div>
+    </template>
+
+    <div id="pages"></div>
+
+    <section class="page credits" lang="en" dir="ltr">
+      <h2>Sources and credits</h2>
+      <p>Downloaded free from {SITE.url.replace('https://', '')}. Read online with translation and audio at {SITE.url}/.</p>
+      <h3>Arabic text</h3>
+      <p>Tanzil Quran Text (Uthmani), https://tanzil.net, reproduced verbatim. Page design, frame and numbering by {SITE.name}; set in the Amiri Quran typeface.</p>
+      <pre>{tanzilNotice}</pre>
+    </section>
+
+    <script is:inline define:vars={{ config }}>
+      (async function () {
+        var root = document.documentElement;
+        try {
+          await document.fonts.ready;
+          var src = document.getElementById('source');
+          var expected = [].map.call(src.querySelectorAll('[data-ar]'), function (s) {
+            return { n: Number(s.dataset.n), text: s.textContent };
+          });
+
+          // 1. Rebuild the source as unbreakable tokens: one word each, except a
+          //    pause sign stays with the word before it, the hizb sign with the
+          //    word after it, and the verse-end marker with the verse's last word.
+          src.textContent = '';
+          function groups(text) {
+            var out = [];
+            var carry = [];
+            text.split(' ').forEach(function (w) {
+              if (/^[\u06D6-\u06DC]+$/.test(w) && out.length && !carry.length) out[out.length - 1].push(w);
+              else if (w === '\u06DE') carry.push(w);
+              else { out.push(carry.concat([w])); carry = []; }
+            });
+            if (carry.length) out.push(carry);
+            return out;
+          }
+          expected.forEach(function (v) {
+            var gs = groups(v.text);
+            gs.forEach(function (g, i) {
+              var t = document.createElement('span');
+              t.className = 'tok';
+              t.dataset.n = v.n;
+              g.forEach(function (w, j) {
+                if (j > 0) t.appendChild(document.createTextNode(' '));
+                var word = document.createElement('span');
+                word.dataset.w = v.n;
+                word.textContent = w;
+                t.appendChild(word);
+              });
+              if (i === gs.length - 1) {
+                t.className += ' ayah';
+                t.appendChild(document.createTextNode(' '));
+                var mark = document.createElement('span');
+                mark.dataset.mark = v.n;
+                mark.textContent = '۝' + Number(v.n).toLocaleString('ar-EG', { useGrouping: false });
+                t.appendChild(mark);
+              }
+              src.appendChild(t);
+              src.appendChild(document.createTextNode(' '));
+            });
+          });
+
+          // 2. Group tokens into lines by their vertical position.
+          var lines = [];
+          var lastTop = null;
+          [].forEach.call(src.querySelectorAll('.tok'), function (t) {
+            var top = Math.round(t.getBoundingClientRect().top);
+            if (lastTop === null || Math.abs(top - lastTop) > 4) {
+              lines.push([]);
+              lastTop = top;
+            }
+            lines[lines.length - 1].push(t);
+          });
+
+          // 3. Build pages with a fixed number of lines.
+          var tpl = document.getElementById('frame-tpl');
+          var pagesEl = document.getElementById('pages');
+          var arabicNum = function (n) { return Number(n).toLocaleString('ar-EG', { useGrouping: false }); };
+          var pageNo = 0;
+          var li = 0;
+          function newPage() {
+            pageNo++;
+            var page = document.createElement('section');
+            page.className = 'page';
+            page.appendChild(tpl.content.cloneNode(true));
+            var text = document.createElement('div');
+            text.className = 'text q';
+            text.lang = 'ar';
+            text.dir = 'rtl';
+            page.appendChild(text);
+            var no = document.createElement('div');
+            no.className = 'pno q';
+            no.textContent = arabicNum(pageNo);
+            page.appendChild(no);
+            pagesEl.appendChild(page);
+            return text;
+          }
+          var first = true;
+          while (li < lines.length) {
+            var text = newPage();
+            var capacity = config.lines;
+            if (first) {
+              var h = document.createElement('div');
+              h.className = 'header';
+              h.appendChild(document.getElementById('header-tpl').content.cloneNode(true));
+              text.appendChild(h);
+              var b = document.createElement('div');
+              b.className = 'slot center';
+              b.textContent = document.getElementById('bismillah-src').textContent;
+              text.appendChild(b);
+              capacity = config.firstPageLines;
+              first = false;
+            }
+            for (var k = 0; k < capacity && li < lines.length; k++, li++) {
+              var line = document.createElement('div');
+              line.className = 'slot line' + (li === lines.length - 1 ? ' last' : '');
+              lines[li].forEach(function (t, i) {
+                if (i > 0) line.appendChild(document.createTextNode(' '));
+                line.appendChild(t);
+              });
+              text.appendChild(line);
+            }
+          }
+          src.remove();
+
+          // 4. Prove nothing changed: every verse word-for-word, in order,
+          //    each marker once, and no printed line wrapped.
+          var got = {};
+          [].forEach.call(document.querySelectorAll('#pages [data-w]'), function (w) {
+            (got[w.dataset.w] = got[w.dataset.w] || []).push(w.textContent);
+          });
+          var order = [].map.call(document.querySelectorAll('#pages [data-mark]'), function (m) { return Number(m.dataset.mark); });
+          expected.forEach(function (v, i) {
+            var joined = (got[v.n] || []).join(' ');
+            if (joined !== v.text) throw new Error('verse ' + v.n + ' differs');
+            if (order[i] !== v.n) throw new Error('verse order broken at ' + v.n);
+          });
+          if (order.length !== expected.length) throw new Error('marker count ' + order.length);
+          [].forEach.call(document.querySelectorAll('#pages .line'), function (l, i) {
+            var toks = l.querySelectorAll('.tok');
+            var a = toks[0].getBoundingClientRect().top;
+            var z = toks[toks.length - 1].getBoundingClientRect().top;
+            if (Math.abs(a - z) > 4) throw new Error('line ' + (i + 1) + ' wrapped');
+          });
+          root.dataset.pages = String(pageNo);
+          root.dataset.lines = String(lines.length);
+          root.dataset.paginated = 'ok';
+        } catch (e) {
+          root.dataset.paginated = 'error: ' + (e && e.message);
+        }
+      })();
+    </script>
+  </body>
+</html>

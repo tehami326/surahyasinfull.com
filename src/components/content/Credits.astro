@@ -1,0 +1,49 @@
+---
+import type { SurahData, TranslationLang } from '../../lib/surahs';
+import { LANG_LABEL } from '../../lib/format';
+
+interface Props {
+  data: SurahData;
+  langs: TranslationLang[];
+}
+
+const { data, langs } = Astro.props;
+---
+<section aria-labelledby="credits-title" class="card">
+  <h2 id="credits-title" class="text-heading-md">Sources and credits</h2>
+  <dl class="mt-4 space-y-5 text-sm leading-6">
+    <div>
+      <dt class="font-medium text-ink">Arabic text</dt>
+      <dd>
+        Tanzil Quran Text (Uthmani, version 1.1), © Tanzil Project, licensed under
+        <a class="text-link underline" href="https://creativecommons.org/licenses/by/3.0/" rel="noopener license">CC BY 3.0</a>.
+        Shown exactly as published, with no changes. Check for updates at
+        <a class="text-link underline" href="https://tanzil.net/" rel="noopener">tanzil.net</a>.
+      </dd>
+    </div>
+    {langs.map((lang) => {
+      const t = data.translations[lang];
+      return (
+        <div>
+          <dt class="font-medium text-ink">{LANG_LABEL[lang]} translation</dt>
+          <dd>
+            {t.title}{t.translator && <>, translated by {t.translator}</>}{t.publisher && <>, issued by {t.publisher}</>}.
+            Source: <a class="text-link underline" href={t.sourceUrl} rel="noopener">{t.source}</a>
+            ({t.source === 'QuranEnc.com' ? `version ${t.version}` : t.version}). Shown exactly as published.
+            {t.source === 'QuranEnc.com' && (
+              <> Notes on this translation are sent to QuranEnc.com rather than corrected here.</>
+            )}
+            <details class="mt-2">
+              <summary class="inline-flex min-h-6 cursor-pointer items-center text-xs text-mute hover:text-ink">Translation information from the source</summary>
+              <pre class="mt-2 overflow-x-auto rounded-sm border border-hairline bg-canvas p-3 font-mono text-xs leading-5 whitespace-pre-wrap">{t.info.replace(/\r\n/g, '\n')}</pre>
+            </details>
+          </dd>
+        </div>
+      );
+    })}
+    <div>
+      <dt class="font-medium text-ink">Surah facts</dt>
+      <dd>Verse, ruku and juz data from Tanzil Quran Metadata, © Tanzil Project, CC BY 3.0.</dd>
+    </div>
+  </dl>
+</section>

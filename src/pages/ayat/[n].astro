@@ -1,0 +1,127 @@
+---
+// /ayat/1/ … /ayat/83/: one page per verse of Surah Yasin.
+// The Arabic and every translation come straight from the validated data
+// (scripts/check-dist.mjs re-checks each page's Arabic after the build).
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArabicText from '../../components/surah/ArabicText.astro';
+import Translation from '../../components/surah/Translation.astro';
+import TranslationCredit from '../../components/surah/TranslationCredit.astro';
+import IconSprite from '../../components/ui/IconSprite.astro';
+import { DEFAULT_RECITER, RECITERS, audioUrl } from '../../config/audio';
+import { ayahSeo } from '../../config/seo';
+import { LANG_LABEL, toArabicDigits } from '../../lib/format';
+import { availableTranslations, getSurah, rukuOf, type Verse } from '../../lib/surahs';
+
+export const getStaticPaths = (() => {
+  const { data } = getSurah('yasin');
+  return data.verses.map((verse) => ({ params: { n: String(verse.n) }, props: { verse } }));
+}) satisfies GetStaticPaths;
+
+const { verse } = Astro.props as { verse: Verse };
+const { data } = getSurah('yasin');
+const total = data.verses.length;
+const langs = availableTranslations(data);
+const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
+const seo = ayahSeo(verse.n, total, list(langs.map((l) => LANG_LABEL[l])));
+const n = verse.n;
+const juz = [...data.meta.juz].reverse().find((j) => j.fromVerse <= n)!.juz;
+const ruku = rukuOf(data, n);
+const prev = n > 1 ? n - 1 : null;
+const next = n < total ? n + 1 : null;
+const sources = RECITERS.map((r) => ({ id: r.id, name: r.name, url: audioUrl(r, data.surah, n, data.meta.globalAyahStart) }));
+const first = sources.find((s) => s.id === DEFAULT_RECITER) ?? sources[0];
+const navLink = 'flex min-h-11 items-center gap-2 rounded-md border border-hairline bg-elevated px-4 py-3 text-sm text-ink no-underline transition-colors hover:border-ink/30';
+---
+<BaseLayout
+  {seo}
+  crumbs={[
+    { name: 'Surah Yasin', path: '/' },
+    { name: `Ayat ${n}`, path: seo.path },
+  ]}
+  translations={langs}
+  preloadQuranFont
+>
+  <IconSprite />
+  <article class="container-page pt-6 pb-12 sm:pt-8" data-ayah-page={n} data-all-translations>
+    <div class="mx-auto max-w-(--container-reading)">
+      <header>
+        <p class="eyebrow">Surah {data.surah}:{n} · Verse {n} of {total} · Juz {juz} · Ruku {ruku}</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-[2rem] sm:leading-tight">{seo.h1}</h1>
+      </header>
+
+      <p lang="ar" dir="rtl" class="quran-text mt-6 rounded-md border border-hairline bg-elevated px-4 py-5 sm:px-6">
+        <span data-ar data-n={n}><ArabicText text={verse.ar} /></span>{' '}<span class="ayah-end" aria-label={`End of verse ${n}`}>{'۝' + toArabicDigits(n)}</span>
+      </p>
+
+      <!-- Audio for this verse -->
+      <section class="mt-4 flex flex-wrap items-center gap-3" aria-label={`Listen to ayat ${n}`} data-ayah-audio>
+        <label class="flex items-center gap-2 text-sm text-body">
+          <span>Reciter</span>
+          <select class="h-9 rounded-sm border border-hairline bg-elevated px-2 text-sm text-ink" data-ayah-reciter>
+            {sources.map((s) => <option value={s.url} selected={s.id === first.id}>{s.name}</option>)}
+          </select>
+        </label>
+        <audio class="h-10 w-full max-w-sm" controls preload="none" src={first.url} data-ayah-player>
+          <a href={first.url}>Download the recitation of ayat {n} (MP3)</a>
+        </audio>
+      </section>
+
+      {langs.map((lang) => (
+        <section class="mt-8" aria-labelledby={`tr-${lang}`}>
+          <h2 id={`tr-${lang}`} class="text-heading-md">Surah Yasin ayat {n} in {LANG_LABEL[lang]}</h2>
+          <div class="mt-3 text-base leading-7">
+            <Translation lang={lang} text={verse.tr[lang]!.text} footnotes={verse.tr[lang]!.footnotes} idBase={`${data.surah}-${n}`} />
+          </div>
+          <div class="mt-2"><TranslationCredit data={data} lang={lang} /></div>
+        </section>
+      ))}
+
+      <nav class="mt-10 grid gap-3 sm:grid-cols-3" aria-label="Verse navigation">
+        {prev ? (
+          <a class={navLink} href={`/ayat/${prev}/`} rel="prev"><span aria-hidden="true">←</span> Surah Yasin ayat {prev}</a>
+        ) : <span></span>}
+        <a class={`${navLink} justify-center`} href={`/#verse-${n}`}>Ayat {n} in the full surah</a>
+        {next ? (
+          <a class={`${navLink} justify-end`} href={`/ayat/${next}/`} rel="next">Surah Yasin ayat {next} <span aria-hidden="true">→</span></a>
+        ) : <span></span>}
+      </nav>
+      <p class="mt-4 text-sm text-body">
+        Read the whole surah with audio on the <a class="underline" href="/">Surah Yasin full</a> page, or download the{' '}
+        <a class="underline" href="/surah-yasin-pdf/">Surah Yasin PDF</a>.
+      </p>
+
+      <section class="mt-10" aria-labelledby="all-ayat">
+        <h2 id="all-ayat" class="text-heading-md">All verses of Surah Yasin</h2>
+        <ol class="mt-3 grid list-none grid-cols-8 gap-1.5 ps-0 text-sm sm:grid-cols-12">
+          {data.verses.map((v) => (
+            <li>
+              {v.n === n ? (
+                <span aria-current="page" class="flex h-9 items-center justify-center rounded-sm bg-primary font-mono text-on-primary">{v.n}</span>
+              ) : (
+                <a href={`/ayat/${v.n}/`} aria-label={`Surah Yasin ayat ${v.n}`} class="flex h-9 items-center justify-center rounded-sm border border-hairline bg-elevated font-mono text-ink no-underline hover:border-ink/30">{v.n}</a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <p class="mt-8 text-xs leading-5 text-mute">
+        Arabic text: Tanzil Quran Text (Uthmani), <a class="underline" href="https://tanzil.net/" rel="noopener">tanzil.net</a>, reproduced verbatim.
+        Recitations are streamed from their hosts and remain the work of each reciter.
+      </p>
+    </div>
+  </article>
+
+  <script>
+    // Change the reciter without leaving the page; keep playing if it was.
+    const select = document.querySelector<HTMLSelectElement>('[data-ayah-reciter]');
+    const player = document.querySelector<HTMLAudioElement>('[data-ayah-player]');
+    select?.addEventListener('change', () => {
+      if (!player) return;
+      const playing = !player.paused;
+      player.src = select.value;
+      if (playing) player.play().catch(() => {});
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+// Text pages: about, legal pages, benefits. One <h1>, readable line length.
+import BaseLayout from './BaseLayout.astro';
+import type { PageSeo } from '../config/seo';
+
+interface Props {
+  seo: PageSeo;
+  eyebrow?: string;
+  /** Shown under the heading, e.g. "Last updated 13 December 2026". */
+  updated?: string;
+  schema?: Record<string, unknown>[];
+}
+
+const { seo, eyebrow, updated, schema } = Astro.props;
+const h1 = seo.h1;
+---
+<BaseLayout {seo} {schema}>
+  <slot name="head" slot="head" />
+  <article class="container-page pt-8 pb-12 sm:pt-10 sm:pb-16">
+    <div class="mx-auto max-w-(--container-reading)">
+      <header class="border-b border-hairline pb-8">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1 class="mt-2 text-4xl font-semibold tracking-tighter sm:text-[2.75rem] sm:leading-tight">{h1}</h1>
+        {updated && <p class="mt-3 text-sm text-mute">{updated}</p>}
+      </header>
+      <div class="prose-site mt-8">
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

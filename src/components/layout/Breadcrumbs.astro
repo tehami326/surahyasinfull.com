@@ -1,0 +1,21 @@
+---
+// Visible breadcrumb trail on every inner page (the same trail is in JSON-LD).
+interface Props {
+  trail: { name: string; path: string }[];
+}
+const { trail } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class="container-page pt-3 text-xs text-mute">
+  <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    {trail.map((c, i) => (
+      <li class="flex items-center gap-1.5">
+        {i > 0 && <span aria-hidden="true" class="text-faint">›</span>}
+        {i < trail.length - 1 ? (
+          <a href={c.path} class="hover:text-ink hover:underline">{c.name}</a>
+        ) : (
+          <span aria-current="page" class="text-body">{c.name}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

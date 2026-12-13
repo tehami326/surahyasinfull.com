@@ -1,0 +1,66 @@
+---
+import { NAV, SITE } from '../../config/site';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href;
+---
+<header class="sticky top-0 z-40 border-b border-hairline bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2 text-label text-ink" aria-label={`${SITE.name}, home`}>
+      <svg class="size-6" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" class="fill-primary" />
+        <path class="fill-on-primary" d="M16 6.5l2.8 3.7 4.6-.6-.6 4.6 3.7 2.8-3.7 2.8.6 4.6-4.6-.6L16 27.5l-2.8-3.7-4.6.6.6-4.6L5.5 17l3.7-2.8-.6-4.6 4.6.6z" />
+      </svg>
+      <span class="text-base font-semibold tracking-tight">{SITE.name}</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-1">
+        {NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+              class="rounded-full px-3 py-2 text-sm text-body transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:font-medium"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <slot name="actions" />
+      <ThemeToggle />
+
+      <!-- Mobile menu: <details> works without JavaScript and is keyboard accessible. -->
+      <details class="group relative md:hidden">
+        <summary class="icon-btn cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Menu">
+          <svg class="size-5 group-open:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg class="hidden size-5 group-open:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </summary>
+        <nav aria-label="Main (mobile)" class="absolute right-0 mt-2 w-56 rounded-md border border-hairline bg-elevated p-2 shadow-float">
+          <ul>
+            {NAV.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  class="block rounded-sm px-3 py-3 text-sm text-body hover:bg-hairline-soft hover:text-ink aria-[current=page]:text-ink aria-[current=page]:font-medium"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

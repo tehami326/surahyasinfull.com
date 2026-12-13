@@ -1,0 +1,39 @@
+---
+// /surah-yasin-english/, /surah-yasin-urdu/, /surah-yasin-hindi/.
+// Only translations switched on in src/config/site.ts get a page.
+import type { GetStaticPaths } from 'astro';
+import SurahLayout from '../../layouts/SurahLayout.astro';
+import QuickFacts from '../../components/surah/QuickFacts.astro';
+import Credits from '../../components/content/Credits.astro';
+import RelatedLinks from '../../components/content/RelatedLinks.astro';
+import { enabledLandings, type Landing } from '../../data/landings';
+import { availableTranslations, getSurah } from '../../lib/surahs';
+import { articleSchema } from '../../lib/schema';
+
+export const getStaticPaths = (() =>
+  enabledLandings().map((landing) => ({ params: { landing: landing.slug }, props: { landing } }))) satisfies GetStaticPaths;
+
+const { landing } = Astro.props as { landing: Landing };
+const surah = getSurah('yasin');
+const langs = availableTranslations(surah.data);
+---
+<SurahLayout
+  slug="yasin"
+  seo={landing.seo}
+  defaultTranslation={landing.lang}
+  lockTranslation
+  defaultView="verses"
+  lockView
+  schema={[articleSchema(landing.seo)]}
+>
+  <section aria-labelledby="intro-title">
+    <h2 id="intro-title" class="text-heading-lg">About this translation</h2>
+    <div class="mt-4 space-y-4 text-base leading-7">
+      {landing.intro.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <QuickFacts data={surah.data} name={surah.name} />
+  <RelatedLinks current={`/${landing.slug}/`} />
+  <Credits data={surah.data} langs={langs} />
+</SurahLayout>

@@ -1,0 +1,10 @@
+---
+// One <script type="application/ld+json"> per schema object.
+interface Props {
+  data: Record<string, unknown> | Record<string, unknown>[];
+}
+const items = Array.isArray(Astro.props.data) ? Astro.props.data : [Astro.props.data];
+// Escape "<" so text can never close the script tag.
+const json = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
+---
+{items.map((o) => <script type="application/ld+json" set:html={json({ '@context': 'https://schema.org', ...o })} />)}

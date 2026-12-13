@@ -1,0 +1,173 @@
+---
+// Sticky control bar under the title: translation, reciter, play, PDF, then
+// the view tabs and "go to verse". Menus are native popovers (top layer), so
+// they are never clipped by the scrollable row on phones.
+// Button labels are picked by CSS from <html data-tr / data-mode / data-reciter>,
+// which HeadBootstrap sets before first paint: the right name shows at once.
+import { DEFAULT_RECITER, RECITERS } from '../../config/audio';
+import { PDF_VARIANTS } from '../../data/pdfs';
+import { LANG_LABEL, LANG_NATIVE } from '../../lib/format';
+import type { TranslationLang } from '../../lib/surahs';
+
+interface Props {
+  slug: string;
+  verses: number;
+  langs: TranslationLang[];
+  views: { id: string; label: string; short: string }[];
+}
+const { slug, verses, langs, views } = Astro.props;
+const pdfs = PDF_VARIANTS.filter((p) => p.surah === slug);
+
+// CSS that shows the current reciter's name (default when nothing is saved).
+const others = RECITERS.filter((r) => r.id !== DEFAULT_RECITER);
+const reciterCss =
+  `[data-rc]{display:none}` +
+  `html${others.map((r) => `:not([data-reciter="${r.id}"])`).join('')} [data-rc="${DEFAULT_RECITER}"]{display:inline}` +
+  others.map((r) => `html[data-reciter="${r.id}"] [data-rc="${r.id}"]{display:inline}`).join('');
+
+const pill =
+  'inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill border border-hairline bg-elevated px-3 text-[13px] whitespace-nowrap text-ink transition-colors hover:border-ink/30 sm:px-3.5 sm:text-sm';
+const menu =
+  'm-0 min-w-56 rounded-md border border-hairline bg-elevated p-1.5 text-ink shadow-float [inset:auto]';
+const item =
+  'flex w-full items-center justify-between gap-3 rounded-sm px-3 py-2.5 text-start text-sm hover:bg-hairline-soft aria-checked:font-medium';
+const check = '<svg class="size-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+---
+<style is:inline set:html={reciterCss}></style>
+
+<div class="sticky top-16 z-30 border-b border-hairline bg-canvas/95 backdrop-blur supports-[backdrop-filter]:bg-canvas/85" data-view-tabs data-control-bar>
+  <div class="container-page">
+    <div class="mx-auto max-w-(--container-reading)">
+      <!-- Row 1: main controls. Scrolls sideways on narrow phones. -->
+      <div class="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:gap-2 sm:px-0 [&::-webkit-scrollbar]:hidden" role="toolbar" aria-label="Reading controls">
+        {langs.length > 0 && (
+          <button type="button" class={pill} popovertarget="menu-tr" aria-haspopup="menu">
+            <span class="hidden text-mute sm:inline">Translation:</span>
+            {langs.map((l) => <span data-tr-label={l} lang={l} dir={l === 'ur' ? 'rtl' : 'ltr'}>{LANG_NATIVE[l]}</span>)}
+            <span data-tr-label="arabic">Arabic only</span>
+            <svg class="size-3.5 text-mute" aria-hidden="true"><use href="#i-chevron" /></svg>
+          </button>
+        )}
+
+        <button type="button" class={pill} popovertarget="menu-reciter" aria-haspopup="menu">
+          <span class="hidden text-mute sm:inline">Reciter:</span>
+          {RECITERS.map((r) => (
+            <span data-rc={r.id}><span class="sm:hidden">{r.short}</span><span class="hidden sm:inline">{r.label}</span></span>
+          ))}
+          <svg class="size-3.5 text-mute" aria-hidden="true"><use href="#i-chevron" /></svg>
+        </button>
+
+        <button type="button" data-play-surah class={`${pill} border-primary bg-primary text-on-primary hover:border-primary hover:opacity-90`}>
+          <svg class="size-3.5" aria-hidden="true"><use href="#i-play" /></svg>
+          <span class="sm:hidden">Play</span><span class="hidden sm:inline">Play full surah</span>
+        </button>
+
+        {pdfs.length > 0 && (
+          <button type="button" class={pill} popovertarget="menu-pdf" aria-haspopup="menu">
+            <svg class="size-3.5" aria-hidden="true"><use href="#i-download" /></svg>
+            <span class="sm:hidden">PDF</span><span class="hidden sm:inline">Download PDF</span>
+          </button>
+        )}
+      </div>
+
+      <!-- Row 2: view tabs + go to verse. -->
+      <div class="flex items-center justify-between gap-2">
+        <div role="tablist" aria-label="Reading view" class="flex gap-0.5">
+          {views.map((v) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${v.id}`}
+              data-tab={v.id}
+              aria-controls={`panel-${v.id}`}
+              class="relative -mb-px h-10 border-b-2 border-transparent px-2.5 text-[13px] whitespace-nowrap text-body transition-colors first:ps-0 hover:text-ink aria-selected:border-primary aria-selected:font-medium aria-selected:text-ink sm:px-3 sm:text-sm"
+            >
+              <span class="sm:hidden">{v.short}</span><span class="hidden sm:inline">{v.label}</span>
+            </button>
+          ))}
+        </div>
+        <form data-jump class="flex shrink-0 items-center py-1" aria-label="Go to a verse">
+          <label for="jump-verse" class="sr-only">Go to verse (1 to {verses})</label>
+          <input
+            id="jump-verse"
+            name="v"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max={verses}
+            required
+            placeholder="Verse"
+            class="h-8 w-16 rounded-s-full border border-e-0 border-hairline bg-elevated ps-3 text-[13px] text-ink placeholder:text-mute sm:w-20"
+          />
+          <button type="submit" class="h-8 rounded-e-full border border-hairline bg-elevated px-2.5 text-[13px] font-medium text-ink hover:bg-hairline-soft">Go</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Menus -->
+{langs.length > 0 && (
+  <div id="menu-tr" popover role="menu" aria-label="Translation" class={menu} data-anchored-menu>
+    {langs.map((l) => (
+      <button type="button" role="menuitemradio" class={item} data-set-tr={l}>
+        <span>
+          <span lang={l} dir={l === 'ur' ? 'rtl' : 'ltr'}>{LANG_NATIVE[l]}</span>
+          {l !== 'en' && <span class="text-mute"> · {LANG_LABEL[l]}</span>}
+        </span>
+        <span class="invisible [[aria-checked=true]>&]:visible" set:html={check} />
+      </button>
+    ))}
+    <div class="my-1 border-t border-hairline"></div>
+    <button type="button" role="menuitemradio" class={item} data-set-tr="arabic">
+      <span>Arabic only <span class="text-mute">· no translation</span></span>
+      <span class="invisible [[aria-checked=true]>&]:visible" set:html={check} />
+    </button>
+  </div>
+)}
+
+<div id="menu-reciter" popover role="menu" aria-label="Reciter" class={menu} data-anchored-menu>
+  {RECITERS.map((r) => (
+    <button type="button" role="menuitemradio" class={item} data-set-reciter={r.id}>
+      <span>{r.name}{r.style === 'Mujawwad' && <span class="text-mute"> · Mujawwad</span>}</span>
+      <span class="invisible [[aria-checked=true]>&]:visible" set:html={check} />
+    </button>
+  ))}
+</div>
+
+{pdfs.length > 0 && (
+  <div id="menu-pdf" popover role="menu" aria-label="Download PDF" class={menu} data-anchored-menu>
+    {pdfs.map((p) => (
+      <a role="menuitem" href={`/pdf/${p.id}.pdf`} download class={item}>
+        <span>{p.label}</span><span class="text-xs text-mute">PDF</span>
+      </a>
+    ))}
+    <div class="my-1 border-t border-hairline"></div>
+    <a role="menuitem" href={`/surah-${slug}-pdf/`} class={`${item} text-mute`}>About the PDFs</a>
+  </div>
+)}
+
+<script>
+  import { setTranslation } from '../../scripts/settings';
+  import { currentView, setView } from '../../scripts/reading';
+  import '../../scripts/menus';
+
+  const root = document.documentElement;
+
+  // Translation menu
+  function syncTr() {
+    const cur = root.dataset.mode === 'arabic' ? 'arabic' : root.dataset.tr;
+    document.querySelectorAll<HTMLElement>('[data-set-tr]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.setTr === cur)));
+  }
+  syncTr();
+  document.addEventListener('sy:settings', syncTr);
+  document.querySelectorAll<HTMLElement>('[data-set-tr]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const choice = b.dataset.setTr as 'en' | 'ur' | 'hi' | 'arabic';
+      setTranslation(choice);
+      document.getElementById('menu-tr')?.hidePopover();
+      // Picking a language from the Mushaf view shows it: switch to verse by verse.
+      if (choice !== 'arabic' && currentView() === 'mushaf') setView('verses');
+    }),
+  );
+</script>

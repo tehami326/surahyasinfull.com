@@ -1,0 +1,64 @@
+---
+// 404: served by Cloudflare Pages (and most hosts) for any unknown URL, with
+// a 404 status. Not indexed and not in the sitemap.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FEATURES } from '../config/site';
+import { getSurah } from '../lib/surahs';
+
+const { data } = getSurah('yasin');
+const links = [
+  { href: '/', label: 'Surah Yasin full', note: 'Arabic text with translation' },
+  { href: '/surah-yasin-english/', label: 'English translation', note: 'Every verse in English' },
+  { href: '/surah-yasin-urdu/', label: 'Urdu translation', note: 'Every verse in Urdu' },
+  { href: '/surah-yasin-hindi/', label: 'Hindi translation', note: 'Every verse in Hindi' },
+  { href: '/surah-yasin-audio/', label: 'Listen', note: 'Recitation by four Qaris' },
+  { href: '/surah-yasin-pdf/', label: 'PDF download', note: 'Free A4 PDFs' },
+  { href: '/surah-yasin-image/', label: 'Images', note: 'Full image and calligraphy' },
+  ...(FEATURES.benefitsPage ? [{ href: '/surah-yasin-benefits/', label: 'Benefits', note: 'With sources and grading' }] : []),
+];
+---
+<BaseLayout title="Page not found | Surah Yasin Full" description="This page could not be found." noindex>
+  <section class="container-page py-16 sm:py-24" aria-labelledby="nf-title">
+    <div class="mx-auto max-w-xl text-center">
+      <p class="eyebrow">Error 404</p>
+      <h1 id="nf-title" class="mt-3 text-4xl font-semibold tracking-tighter">Page not found</h1>
+      <p class="mx-auto mt-4 max-w-md text-base leading-7">
+        The page you were looking for does not exist or has moved. Check the address, or pick up from one of the pages
+        below.
+      </p>
+
+      <form class="mx-auto mt-8 flex max-w-xs items-stretch gap-2" data-nf-verse action="/" method="get">
+        <label for="nf-n" class="sr-only">Verse number (1 to {data.meta.verses})</label>
+        <input id="nf-n" name="verse" type="number" inputmode="numeric" min="1" max={data.meta.verses} required
+          placeholder={`Go to verse 1–${data.meta.verses}`}
+          class="h-10 min-w-0 flex-1 rounded-sm border border-hairline bg-elevated px-3 text-base text-ink placeholder:text-mute focus-visible:outline-2 focus-visible:outline-link" />
+        <button type="submit" class="btn btn-primary h-10 rounded-sm px-4">Go</button>
+      </form>
+    </div>
+
+    <nav aria-label="Main pages" class="mx-auto mt-12 max-w-2xl">
+      <ul class="grid list-none gap-3 ps-0 sm:grid-cols-2">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class="block rounded-md border border-hairline bg-elevated p-4 no-underline transition-colors hover:border-ink/30">
+              <span class="block text-label text-ink">{l.label}</span>
+              <span class="mt-0.5 block text-sm text-mute">{l.note}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+</BaseLayout>
+
+<script>
+  // Without JS the form opens the home page; with JS it opens the verse page.
+  const form = document.querySelector<HTMLFormElement>('[data-nf-verse]');
+  form?.addEventListener('submit', (e) => {
+    const n = Number(new FormData(form).get('verse'));
+    if (Number.isInteger(n) && n >= 1 && n <= Number(form.querySelector('input')!.max)) {
+      e.preventDefault();
+      location.href = `/ayat/${n}/`;
+    }
+  });
+</script>

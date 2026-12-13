@@ -1,0 +1,163 @@
+---
+// Surah Yasin images: our own renders of the Tanzil Uthmani text in Amiri
+// Quran (mushaf-style pages, one full-surah image) and three original يس
+// title designs. Made by scripts/generate-images.mjs; no images from other
+// websites. Downloads are PNG and JPG; previews are WebP via <Image>.
+import { stat } from 'node:fs/promises';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RelatedLinks from '../../components/content/RelatedLinks.astro';
+import { PAGES } from '../../config/seo';
+import { articleSchema, imageSchema } from '../../lib/schema';
+import { getSurah } from '../../lib/surahs';
+import manifestJson from '../../data/surah-images.json';
+
+type Entry = { kind: 'page' | 'full' | 'calligraphy'; page?: number; pages?: number; from?: number; to?: number; design?: number; width: number; height: number; png: number; jpg: number };
+const manifest = manifestJson as Record<string, Entry>;
+const previews = import.meta.glob<{ default: ImageMetadata }>('../../assets/surah-yasin/*.jpg', { eager: true });
+const seo = PAGES.image;
+const { data } = getSurah('yasin');
+
+const CALLIGRAPHY: Record<number, string> = {
+  1: 'black on white in a double frame with star corners',
+  2: 'inside a round medallion with an eight-pointed star',
+  3: 'white on a dark background',
+};
+
+const images = await Promise.all(
+  Object.entries(manifest).map(async ([id, e]) => {
+    const preview = previews[`../../assets/surah-yasin/${id}.jpg`]?.default;
+    if (!preview) throw new Error(`Missing preview for ${id}: run npm run images`);
+    for (const ext of ['png', 'jpg'] as const) {
+      const size = (await stat(new URL(`../../../public/images/surah-yasin/${id}.${ext}`, import.meta.url))).size;
+      if (size !== e[ext]) throw new Error(`src/data/surah-images.json is out of date for ${id}.${ext}: run npm run images`);
+    }
+    const name =
+      e.kind === 'page' ? `Surah Yasin page ${e.page} of ${e.pages} (verses ${e.from}–${e.to})`
+      : e.kind === 'full' ? `Surah Yasin full image (all ${data.meta.verses} verses)`
+      : `Surah Yasin calligraphy ${e.design}`;
+    const alt =
+      e.kind === 'page' ? `Surah Yasin verses ${e.from} to ${e.to} in Arabic, set as mushaf page ${e.page} with a decorative frame`
+      : e.kind === 'full' ? `The full Arabic text of Surah Yasin, all ${data.meta.verses} verses, in one tall framed image`
+      : `Calligraphy of the name يس (Ya Sin), ${CALLIGRAPHY[e.design!]}`;
+    const kb = (b: number) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
+    return { id, ...e, preview, name, alt, png: `/images/surah-yasin/${id}.png`, jpg: `/images/surah-yasin/${id}.jpg`, pngSize: kb(e.png), jpgSize: kb(e.jpg) };
+  }),
+);
+const pages = images.filter((i) => i.kind === 'page');
+const full = images.find((i) => i.kind === 'full')!;
+const art = images.filter((i) => i.kind === 'calligraphy');
+const btn = 'inline-flex h-9 items-center gap-1.5 rounded-sm border border-hairline bg-elevated px-3 text-sm font-medium text-ink no-underline hover:border-ink/30';
+---
+<BaseLayout
+  {seo}
+  schema={[
+    articleSchema(seo),
+    ...images.map((i) => imageSchema({ name: i.name, caption: i.alt, url: i.png, width: i.width, height: i.height, thumbnail: i.jpg })),
+  ]}
+>
+  <div class="container-page pt-6 pb-12 sm:pt-8">
+    <header class="mx-auto max-w-(--container-reading)">
+      <p class="eyebrow">Free · PNG and JPG · High resolution</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-[2rem] sm:leading-tight">{seo.h1}</h1>
+      <p class="mt-3 text-base leading-7">
+        Every image here is made from the same verified Arabic text as the rest of the site, so each letter matches the
+        Tanzil Uthmani text exactly. Save them for your phone, print them, or share them.
+      </p>
+    </header>
+
+    <section aria-labelledby="full-title" class="mt-10">
+      <h2 id="full-title" class="mx-auto max-w-(--container-reading) text-heading-lg">Surah Yasin full image</h2>
+      <p class="mx-auto mt-3 max-w-(--container-reading) text-base leading-7">
+        All {data.meta.verses} verses in one tall picture ({full.width}×{full.height} pixels), with the Bismillah and the
+        surah title box at the top. It is easiest to read on a phone when you zoom in.
+      </p>
+      <figure class="mx-auto mt-5 max-w-xs">
+        <a href={full.jpg} class="block overflow-hidden rounded-md border border-hairline">
+          <Image src={full.preview} alt={full.alt} widths={[320, 480, 640]} quality={55} sizes="20rem" loading="eager" fetchpriority="high" class="h-auto w-full" />
+        </a>
+        <figcaption class="mt-3 flex flex-wrap items-center gap-2">
+          <a href={full.png} download class={btn}>Download PNG <span class="font-normal text-mute">{full.pngSize}</span></a>
+          <a href={full.jpg} download class={btn}>Download JPG <span class="font-normal text-mute">{full.jpgSize}</span></a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="pages-title" class="mt-14">
+      <h2 id="pages-title" class="mx-auto max-w-(--container-reading) text-heading-lg">Surah Yasin page by page</h2>
+      <p class="mx-auto mt-3 max-w-(--container-reading) text-base leading-7">
+        The surah in {pages.length} mushaf-style pages, the same layout as the <a href="/surah-yasin-pdf/" class="text-link underline underline-offset-2">Arabic PDF</a>. Each page is {pages[0].width}×{pages[0].height} pixels.
+      </p>
+      <ul class="mt-6 grid list-none gap-6 ps-0 sm:grid-cols-2 lg:grid-cols-3">
+        {pages.map((p) => (
+          <li>
+            <figure>
+              <a href={p.jpg} class="block overflow-hidden rounded-md border border-hairline">
+                <Image src={p.preview} alt={p.alt} widths={[360, 720]} sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 100vw" loading="lazy" class="h-auto w-full" />
+              </a>
+              <figcaption class="mt-2">
+                <p class="text-sm font-medium text-ink">Page {p.page}: verses {p.from}–{p.to}</p>
+                <p class="mt-2 flex flex-wrap gap-2">
+                  <a href={p.png} download class={btn}>PNG <span class="font-normal text-mute">{p.pngSize}</span></a>
+                  <a href={p.jpg} download class={btn}>JPG <span class="font-normal text-mute">{p.jpgSize}</span></a>
+                </p>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="art-title" class="mt-14">
+      <h2 id="art-title" class="mx-auto max-w-(--container-reading) text-heading-lg">Surah Yasin calligraphy</h2>
+      <p class="mx-auto mt-3 max-w-(--container-reading) text-base leading-7">
+        Three square designs of the surah’s name, <span lang="ar" dir="rtl" class="font-quran text-lg">{data.meta.nameArabic}</span>,
+        made for this site. They are {art[0].width}×{art[0].height} pixels, which suits a phone wallpaper, a print or a post.
+      </p>
+      <ul class="mt-6 grid list-none gap-6 ps-0 sm:grid-cols-3">
+        {art.map((a) => (
+          <li>
+            <figure>
+              <a href={a.jpg} class="block overflow-hidden rounded-md border border-hairline">
+                <Image src={a.preview} alt={a.alt} widths={[360, 720]} sizes="(min-width: 40rem) 30vw, 100vw" loading="lazy" class="h-auto w-full" />
+              </a>
+              <figcaption class="mt-2">
+                <p class="text-sm font-medium text-ink">Design {a.design}: {CALLIGRAPHY[a.design!]}</p>
+                <p class="mt-2 flex flex-wrap gap-2">
+                  <a href={a.png} download class={btn}>PNG <span class="font-normal text-mute">{a.pngSize}</span></a>
+                  <a href={a.jpg} download class={btn}>JPG <span class="font-normal text-mute">{a.jpgSize}</span></a>
+                </p>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="prose-site mx-auto mt-14 max-w-(--container-reading)">
+      <h2 id="using-the-images">Using the images</h2>
+      <p>
+        You are welcome to download, print and share these images, for personal use or for teaching, free of charge.
+        Please keep them as they are: don’t change, crop out or add to the Arabic text.
+      </p>
+      <p>
+        The Arabic is the Tanzil Quran Text (Uthmani), used under the Creative Commons Attribution 3.0 licence and shown
+        without any change. When you share an image, please mention the source, for example: “Arabic text: Tanzil
+        Project, tanzil.net”. The frames, layout and calligraphy designs were made for Surah Yasin Full.
+      </p>
+      <p>
+        These are typeset images, not photos of a printed mushaf. To recite from them, check against a printed copy you
+        trust, as you would with any copy. If you notice a mistake, please <a href="/contact/">tell us</a>.
+      </p>
+      <h2>Other ways to read Surah Yasin</h2>
+      <p>
+        Prefer text you can enlarge? <a href="/">Read Surah Yasin online</a> with translations and audio, or get the{' '}
+        <a href="/surah-yasin-pdf/">Surah Yasin PDF</a> to print.
+      </p>
+    </div>
+    <div class="mx-auto mt-12 max-w-(--container-reading)">
+      <RelatedLinks current="/surah-yasin-image/" />
+    </div>
+  </div>
+</BaseLayout>

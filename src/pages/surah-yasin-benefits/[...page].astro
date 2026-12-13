@@ -1,0 +1,29 @@
+---
+// /surah-yasin-benefits/ is built only when FEATURES.benefitsPage is on AND
+// the owner-approved hadith list (src/data/virtues.ts) is not empty.
+import type { GetStaticPaths } from 'astro';
+import { PAGES } from '../../config/seo';
+import ProseLayout from '../../layouts/ProseLayout.astro';
+import VirtuesList from '../../components/content/VirtuesList.astro';
+import RelatedLinks from '../../components/content/RelatedLinks.astro';
+import { FEATURES } from '../../config/site';
+import { VIRTUES } from '../../data/virtues';
+import { articleSchema } from '../../lib/schema';
+
+export const getStaticPaths = (() =>
+  FEATURES.benefitsPage && VIRTUES.length > 0 ? [{ params: { page: undefined } }] : []) satisfies GetStaticPaths;
+
+const seo = PAGES.benefits;
+---
+<ProseLayout
+  {seo}
+  eyebrow="Hadith with sources and grading"
+  schema={[articleSchema(seo)]}
+>
+  <p>
+    Below are the best-known narrations about Surah Yasin. Each one shows the book and hadith number it comes from and
+    how scholars of hadith graded it, so you can see which are reliable and which are not.
+  </p>
+  <VirtuesList linkToFull={false} />
+  <div class="mt-12"><RelatedLinks current="/surah-yasin-benefits/" /></div>
+</ProseLayout>

@@ -1,0 +1,50 @@
+---
+// One verse, compact: the verse number and action icons float on the left of
+// the Arabic's first line, so short verses take a single row.
+import { toArabicDigits } from '../../lib/format';
+import type { TranslationLang, Verse } from '../../lib/surahs';
+import Translation from './Translation.astro';
+import ArabicText from './ArabicText.astro';
+
+interface Props {
+  verse: Verse;
+  surah: number;
+  langs: TranslationLang[];
+}
+
+const { verse, surah, langs } = Astro.props;
+const ref = `${surah}:${verse.n}`;
+const icon = 'icon-btn size-8 min-h-8 min-w-8 text-mute hover:text-ink';
+---
+<article
+  id={`verse-${verse.n}`}
+  data-verse={verse.n}
+  aria-label={`Verse ${verse.n}`}
+  class="-mx-3 flow-root px-3 py-3 transition-colors sm:-mx-4 sm:px-4 sm:py-4"
+>
+  <div class="float-left me-3 mt-[calc((var(--arabic-size)*2.2-2rem)/2)] flex items-center gap-0.5" role="group" aria-label={`Verse ${verse.n}`}>
+    <a href={`#verse-${verse.n}`} class="eyebrow rounded-sm py-1 pe-1 text-[11px] hover:text-ink" aria-label={`Link to verse ${verse.n}`}>{ref}</a>
+    <button type="button" class={icon} data-action="play" data-v={verse.n} aria-label={`Play from verse ${verse.n}`} hidden>
+      <svg class="size-4" aria-hidden="true"><use href="#i-play" /></svg>
+    </button>
+    <button type="button" class={icon} data-action="copy" data-v={verse.n} aria-label={`Copy verse ${verse.n}`}>
+      <svg class="size-4" aria-hidden="true"><use href="#i-copy" /></svg>
+    </button>
+    <button type="button" class={icon} data-action="share" data-v={verse.n} aria-label={`Share verse ${verse.n}`}>
+      <svg class="size-4" aria-hidden="true"><use href="#i-share" /></svg>
+    </button>
+  </div>
+
+  <p lang="ar" dir="rtl" class="quran-text">
+    <span data-ar><ArabicText text={verse.ar} /></span>{' '}<span class="ayah-end" aria-label={`End of verse ${verse.n}`}>{'۝' + toArabicDigits(verse.n)}</span>
+  </p>
+
+  {verse.translit && <p data-translit lang="en-Latn" class="mt-2 text-sm italic leading-7 text-body">{verse.translit}</p>}
+
+  <div class="mt-1.5">
+    {langs.map((lang) => {
+      const t = verse.tr[lang]!;
+      return <Translation lang={lang} text={t.text} footnotes={t.footnotes} idBase={`${surah}-${verse.n}`} />;
+    })}
+  </div>
+</article>

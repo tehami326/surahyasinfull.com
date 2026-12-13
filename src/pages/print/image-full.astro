@@ -1,0 +1,67 @@
+---
+// Source for the "Surah Yasin full image": the whole surah in one tall picture
+// (our own frame design; Tanzil Uthmani text in Amiri Quran). Screenshotted by
+// scripts/generate-images.mjs; its 83 verses are checked by check-dist.mjs.
+import { Font } from 'astro:assets';
+import '../../styles/global.css';
+import ArabicText from '../../components/surah/ArabicText.astro';
+import { toArabicDigits } from '../../lib/format';
+import { getSurah } from '../../lib/surahs';
+
+const { data } = getSurah('yasin');
+const m = data.meta;
+const star = 'M0 -1L.26 -.63L.71 -.71L.63 -.26L1 0L.63 .26L.71 .71L.26 .63L0 1L-.26 .63L-.71 .71L-.63 .26L-1 0L-.63 -.26L-.71 -.71L-.26 -.63Z';
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Surah Yasin full image</title>
+    <Font cssVariable="--font-amiri-quran" preload />
+    <Font cssVariable="--font-geist" />
+    <style is:inline>
+      html, body { margin: 0; background: #f6f3ec; }
+      .sheet { width: 1000px; padding: 26px; box-sizing: border-box; background: #f6f3ec; }
+      .frame { position: relative; border: 3px solid #2b2b2b; border-radius: 10px; padding: 8px; }
+      .inner { border: 1.2px solid #2b2b2b; border-radius: 6px; background: #fff; padding: 44px 56px 40px; outline: 1px solid #2b2b2b; outline-offset: -8px; }
+      .corner { position: absolute; width: 22px; height: 22px; }
+      .q { font-family: var(--font-amiri-quran), serif; color: #171717; font-synthesis: none; }
+      .head { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 6px auto 0; width: 74%; height: 84px;
+        border: 3px double #2b2b2b; border-radius: 12px; background: #f6f3ec; outline: 1px solid #2b2b2b; outline-offset: 5px; font-size: 30px; }
+      .head .name { font-size: 38px; }
+      .head svg { width: 11px; height: 11px; }
+      .bism { text-align: center; font-size: 32px; line-height: 2; margin-top: 30px; }
+      .text { font-size: 32px; line-height: 2.05; text-align: justify; text-align-last: center; }
+      .ayah, .whitespace-nowrap { white-space: nowrap; }
+      .foot { margin-top: 26px; text-align: center; font-family: var(--font-geist), sans-serif; font-size: 15px; color: #707070; direction: ltr; }
+    </style>
+  </head>
+  <body data-print-list>
+    <div class="sheet" id="sheet">
+      <div class="frame">
+        {[[-12, -12], [-12, null], [null, -12], [null, null]].map(([t, r]) => (
+          <svg class="corner" viewBox="-1 -1 2 2" aria-hidden="true" style={`${t === null ? 'bottom' : 'top'}:-12px;${r === null ? 'left' : 'right'}:-12px`}><path d={star} fill="#2b2b2b" /></svg>
+        ))}
+        <div class="inner">
+          <div class="head q">
+            <span class="name">سورة {m.nameArabic}</span>
+            <svg viewBox="-1 -1 2 2" aria-hidden="true"><path d={star} fill="#2b2b2b" /></svg>
+            <span>{toArabicDigits(data.surah)}</span>
+            <svg viewBox="-1 -1 2 2" aria-hidden="true"><path d={star} fill="#2b2b2b" /></svg>
+            <span>{m.revelation === 'Meccan' ? 'مكية' : 'مدنية'}</span>
+            <svg viewBox="-1 -1 2 2" aria-hidden="true"><path d={star} fill="#2b2b2b" /></svg>
+            <span>{toArabicDigits(m.verses)}</span>
+          </div>
+          <p class="bism q">{data.bismillah}</p>
+          <p class="text q">
+            {data.verses.map((v) => (
+              <><span data-ar data-n={v.n}><ArabicText text={v.ar} /></span>{'\u00a0'}<span class="ayah">{'۝' + toArabicDigits(v.n)}</span>{' '}</>
+            ))}
+          </p>
+          <p class="foot">surahyasinfull.com · Arabic text: Tanzil Quran Text (Uthmani), tanzil.net</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

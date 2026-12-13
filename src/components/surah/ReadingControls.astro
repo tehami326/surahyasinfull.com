@@ -1,0 +1,18 @@
+---
+// "Continue where you left off" (shown by src/scripts/reading.ts when there is
+// a saved position). Jump-to-verse lives in the action row (SurahActions).
+interface Props {
+  slug: string;
+  verses: number;
+}
+
+const { slug, verses } = Astro.props;
+---
+<div data-reading-controls data-slug={slug} data-verses={verses}>
+  <div data-resume hidden class="mb-2 flex w-fit items-center gap-1 rounded-sm border border-hairline bg-elevated ps-3 text-sm">
+    <a data-resume-link href="#" class="py-1.5 text-ink underline-offset-4 hover:underline">Continue from verse <span data-resume-n></span></a>
+    <button type="button" data-resume-dismiss class="icon-btn size-8 min-h-8 text-mute" aria-label="Dismiss">
+      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+</div>

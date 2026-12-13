@@ -1,0 +1,72 @@
+---
+// Reading settings: a native popover (no JS needed to open/close). The script
+// in src/scripts/settings.ts saves choices and applies them to <html>.
+import { FEATURES } from '../../config/site';
+import type { TranslationLang } from '../../lib/surahs';
+
+interface Props {
+  langs: TranslationLang[];
+  hasTransliteration: boolean;
+}
+
+const { langs, hasTransliteration } = Astro.props;
+const showTranslit = FEATURES.transliteration && hasTransliteration;
+const field = 'flex flex-col gap-2';
+const legend = 'text-label text-ink';
+// Translation and reciter are chosen in the control bar above the text.
+const pill =
+  'cursor-pointer rounded-sm border border-hairline bg-elevated px-3 py-2 text-sm text-body has-checked:border-primary has-checked:text-ink has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-focus';
+---
+<button type="button" class="icon-btn" popovertarget="reading-settings" aria-label="Reading settings">
+  <svg class="size-5" aria-hidden="true"><use href="#i-settings" /></svg>
+</button>
+
+<div
+  id="reading-settings"
+  popover
+  role="dialog"
+  aria-labelledby="rs-title"
+  class="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full overflow-y-auto rounded-t-lg border border-hairline bg-elevated p-6 text-body shadow-float sm:inset-auto sm:top-20 sm:right-6 sm:bottom-auto sm:left-auto sm:w-96 sm:rounded-lg"
+>
+  <form data-settings class="flex flex-col gap-6">
+    <div class="flex items-center justify-between">
+      <h2 id="rs-title" class="text-heading-md">Reading settings</h2>
+      <button type="button" class="icon-btn -me-2" popovertarget="reading-settings" popovertargetaction="hide" aria-label="Close reading settings">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+
+    {showTranslit && (
+      <label class="flex items-center gap-3 text-sm">
+        <input type="checkbox" name="translit" class="size-4 accent-primary" />
+        Show transliteration
+      </label>
+    )}
+
+    <fieldset class={field}>
+      <legend class={legend}>Arabic font</legend>
+      <div class="mt-2 grid grid-cols-2 gap-2">
+        <label class={pill}>
+          <input type="radio" name="arfont" value="amiri" class="sr-only" />
+          Quran style <span class="block text-xs text-mute">Amiri Quran</span>
+        </label>
+        <label class={pill}>
+          <input type="radio" name="arfont" value="simple" class="sr-only" />
+          Simple <span class="block text-xs text-mute">Scheherazade New</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class={field}>
+      <label for="rs-ar" class={legend}>Arabic size <output data-out="ar" class="ms-1 font-normal text-mute"></output></label>
+      <input id="rs-ar" type="range" name="ar" min="20" max="48" step="2" class="accent-primary" />
+    </div>
+
+    <div class={field}>
+      <label for="rs-trs" class={legend}>Translation size <output data-out="trs" class="ms-1 font-normal text-mute"></output></label>
+      <input id="rs-trs" type="range" name="trs" min="12" max="28" step="1" class="accent-primary" />
+    </div>
+
+    <button type="button" data-reset class="btn btn-ghost self-start">Reset to defaults</button>
+  </form>
+</div>

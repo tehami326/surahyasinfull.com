@@ -1,0 +1,191 @@
+---
+// The full-surah reading page. Used by the home page and every landing page,
+// and later by Al-Mulk and Al-Kahf: pass a different `slug`.
+//
+// Above the fold: compact title, one row of actions, sticky view tabs, then
+// the Quran text. Views: Mushaf (continuous Arabic), Verse by verse
+// (Arabic + translation), Virtues (only once the hadith list is approved).
+import BaseLayout from './BaseLayout.astro';
+import SurahHeader from '../components/surah/SurahHeader.astro';
+import ControlBar from '../components/surah/ControlBar.astro';
+import { enabledLandings } from '../data/landings';
+import { LANG_LABEL } from '../lib/format';
+import Mushaf from '../components/surah/Mushaf.astro';
+import Verse from '../components/surah/Verse.astro';
+import TranslationCredit from '../components/surah/TranslationCredit.astro';
+import IconSprite from '../components/ui/IconSprite.astro';
+import Toast from '../components/ui/Toast.astro';
+import ReadingSettings from '../components/surah/ReadingSettings.astro';
+import ReadingControls from '../components/surah/ReadingControls.astro';
+import AudioPlayer from '../components/audio/AudioPlayer.astro';
+import AdSlot from '../components/ads/AdSlot.astro';
+import VirtuesList from '../components/content/VirtuesList.astro';
+import { FEATURES, adsOn } from '../config/site';
+import type { PageSeo } from '../config/seo';
+import { VIRTUES } from '../data/virtues';
+import { availableTranslations, getSurah, rukuOf, type TranslationLang } from '../lib/surahs';
+
+type View = 'mushaf' | 'verses' | 'virtues';
+
+interface Props {
+  slug: string;
+  seo: PageSeo;
+  defaultTranslation?: TranslationLang;
+  /** Language landing pages: always open in `defaultTranslation`. */
+  lockTranslation?: boolean;
+  /** View shown to first-time visitors. */
+  defaultView?: View;
+  /** Always open on `defaultView` (language pages open on their translation). */
+  lockView?: boolean;
+  schema?: Record<string, unknown>[];
+}
+
+const {
+  slug,
+  seo,
+  defaultTranslation = 'en',
+  lockTranslation = false,
+  defaultView = 'mushaf',
+  lockView = false,
+  schema,
+} = Astro.props;
+const h1 = seo.h1;
+const surah = getSurah(slug);
+const { data } = surah;
+const langs = availableTranslations(data);
+if (!langs.includes(defaultTranslation)) throw new Error(`Translation "${defaultTranslation}" is not enabled for ${slug}`);
+
+// Virtues appear only after the owner approved the hadith list (see src/data/virtues.ts).
+const virtuesOn = slug === 'yasin' && FEATURES.benefitsPage && VIRTUES.length > 0;
+const tabs = [
+  { id: 'mushaf', label: 'Mushaf view', short: 'Mushaf' },
+  { id: 'verses', label: 'Verse by verse', short: 'Verse by verse' },
+  ...(virtuesOn ? [{ id: 'virtues', label: 'Virtues', short: 'Virtues' }] : []),
+];
+// Quick links under the title (the full cards stay at the bottom for SEO).
+const quickLinks =
+  slug === 'yasin'
+    ? [
+        ...enabledLandings().map((l) => ({ href: `/${l.slug}/`, label: LANG_LABEL[l.lang] })),
+        { href: '/surah-yasin-audio/', label: 'Listen' },
+        { href: '/surah-yasin-pdf/', label: 'PDF' },
+        { href: '/surah-yasin-image/', label: 'Images' },
+        ...(virtuesOn ? [{ href: '/surah-yasin-benefits/', label: 'Benefits' }] : []),
+      ]
+    : [];
+const views = tabs.map((t) => t.id);
+
+// Short credit used when copying a verse, per language.
+const creditFor = (lang: TranslationLang) => {
+  const t = data.translations[lang];
+  return `${t.translator ?? t.publisher}, ${t.source}`;
+};
+const creditAttrs = Object.fromEntries(langs.map((l) => [`data-credit-${l}`, creditFor(l)]));
+
+const juzStart = new Map(data.meta.juz.filter((j) => j.fromVerse > 1).map((j) => [j.fromVerse, j.juz]));
+const rukuStart = new Set(data.meta.rukuStarts.filter((v) => v > 1));
+
+// Ads go between verses only: after ~20 and ~50 (scaled for other surahs) and after the last.
+const total = data.verses.length;
+const adAfter = new Map<number, 'afterVerse20' | 'afterVerse50' | 'afterLastVerse'>(
+  total >= 30 ? [[Math.round(total * 0.24), 'afterVerse20'], [Math.round(total * 0.6), 'afterVerse50']] : [],
+);
+const sidebar = adsOn();
+---
+<BaseLayout
+  {seo}
+  {defaultTranslation}
+  {lockTranslation}
+  {schema}
+  {views}
+  {defaultView}
+  {lockView}
+  translations={langs}
+  preloadQuranFont
+>
+  <noscript slot="head"><style>[data-panel]{display:block!important}[role=tablist]{display:none!important}</style></noscript>
+  <ReadingSettings slot="header-actions" langs={langs} hasTransliteration={data.verses.every((v) => v.translit)} />
+  <IconSprite />
+
+  <SurahHeader data={data} h1={h1} links={quickLinks}>
+    <slot name="header" />
+  </SurahHeader>
+
+  <div class="container-page">
+    <AdSlot position="underTitle" height={[100, 90]} class="mx-auto max-w-(--container-reading)" />
+  </div>
+
+  <slot name="intro" />
+
+  <ControlBar slug={slug} verses={data.verses.length} langs={langs} views={tabs} />
+
+  <div class:list={['container-page', sidebar && 'xl:grid xl:grid-cols-[1fr_minmax(0,48rem)_1fr] xl:gap-8']}>
+    {sidebar && <div class="hidden xl:block" />}
+    <div class="mx-auto w-full max-w-(--container-reading) pt-3 pb-8">
+      <ReadingControls slug={slug} verses={data.verses.length} />
+      <slot name="controls" />
+
+      <p id="bismillah" lang="ar" dir="rtl" class="quran-text rounded-md text-center transition-colors">
+        {data.bismillah}
+      </p>
+
+      <div id="panel-mushaf" role="tabpanel" aria-labelledby="tab-mushaf" data-panel="mushaf" tabindex="-1">
+        <Mushaf data={data} />
+      </div>
+
+      <div id="panel-verses" role="tabpanel" aria-labelledby="tab-verses" data-panel="verses" tabindex="-1">
+        <div class="space-y-0.5 pt-1 pb-2">
+          {langs.map((lang) => <TranslationCredit data={data} lang={lang} />)}
+        </div>
+        <div
+          data-verse-list
+          data-surah={data.surah}
+          data-surah-name={surah.name}
+          {...creditAttrs}
+          class="divide-y divide-hairline"
+        >
+          {data.verses.map((verse) => (
+            <>
+              {(rukuStart.has(verse.n) || juzStart.has(verse.n)) && (
+                <p class="eyebrow flex items-center gap-3 py-2 before:h-px before:flex-1 before:bg-hairline after:h-px after:flex-1 after:bg-hairline">
+                  {rukuStart.has(verse.n) && <span>Ruku {rukuOf(data, verse.n)}</span>}
+                  {juzStart.has(verse.n) && <span>Juz {juzStart.get(verse.n)} begins</span>}
+                </p>
+              )}
+              <Verse verse={verse} surah={data.surah} langs={langs} />
+              {adAfter.has(verse.n) && <AdSlot position={adAfter.get(verse.n)!} />}
+            </>
+          ))}
+        </div>
+      </div>
+
+      {virtuesOn && (
+        <div id="panel-virtues" role="tabpanel" aria-labelledby="tab-virtues" data-panel="virtues" tabindex="-1" class="pt-2">
+          <h2 class="sr-only">Virtues of Surah {surah.name}</h2>
+          <VirtuesList />
+        </div>
+      )}
+
+      <AdSlot position="afterLastVerse" />
+    </div>
+    {sidebar && (
+      <div class="hidden xl:block">
+        <div class="sticky top-44 pt-8"><AdSlot position="sidebar" height={[600, 600]} class="my-0" /></div>
+      </div>
+    )}
+  </div>
+
+  <div class="container-page">
+    <div class="mx-auto max-w-(--container-reading) space-y-12 border-t border-hairline py-10">
+      <slot />
+    </div>
+  </div>
+
+  <Toast />
+  <AudioPlayer surah={data.surah} surahName={surah.name} verses={data.verses.length} globalAyahStart={data.globalAyahStart} />
+  <script>
+    import '../scripts/verse-actions';
+    import '../scripts/settings';
+    import '../scripts/reading';
+  </script>
+</BaseLayout>

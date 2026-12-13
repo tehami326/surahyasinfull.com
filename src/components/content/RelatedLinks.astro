@@ -1,0 +1,35 @@
+---
+// Internal links between all the Surah Yasin pages (descriptive link text).
+import { FEATURES } from '../../config/site';
+import { enabledLandings } from '../../data/landings';
+import { LANG_LABEL } from '../../lib/format';
+
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+const links = [
+  { href: '/', title: 'Surah Yasin full', text: 'Full Arabic text, mushaf view and verse by verse' },
+  ...enabledLandings().map((l) => ({ href: `/${l.slug}/`, title: l.seo.h1, text: `Every verse with the ${LANG_LABEL[l.lang]} translation` })),
+  ...(FEATURES.transliteration ? [{ href: '/surah-yasin-transliteration/', title: 'Transliteration', text: 'Read the Arabic in Latin letters' }] : []),
+  { href: '/surah-yasin-audio/', title: 'Listen to Surah Yasin', text: 'Verse-by-verse recitation by four famous Qaris' },
+  { href: '/surah-yasin-pdf/', title: 'Surah Yasin PDF', text: 'Read the full PDF online or download it free' },
+  { href: '/surah-yasin-image/', title: 'Surah Yasin images', text: 'Full-surah images and Ya Sin calligraphy to download' },
+  { href: '/ayat/1/', title: 'Surah Yasin ayat by ayat', text: 'A page for each of the 83 verses' },
+  ...(FEATURES.benefitsPage ? [{ href: '/surah-yasin-benefits/', title: 'Benefits of Surah Yasin', text: 'What the hadith say, with sources and grading' }] : []),
+].filter((l) => l.href !== current);
+---
+<nav aria-labelledby="related-title">
+  <h2 id="related-title" class="text-heading-md">More on Surah Yasin</h2>
+  <ul class="mt-4 grid list-none gap-3 ps-0 *:mt-0 sm:grid-cols-2">
+    {links.map((l) => (
+      <li>
+        <a href={l.href} class="block h-full rounded-md border border-hairline bg-elevated p-4 no-underline transition-colors hover:border-ink/30">
+          <span class="block text-label text-ink">{l.title}</span>
+          <span class="mt-1 block text-sm text-mute">{l.text}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

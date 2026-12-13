@@ -1,0 +1,54 @@
+---
+import { PAGES } from '../../config/seo';
+import ProseLayout from '../../layouts/ProseLayout.astro';
+import { SITE } from '../../config/site';
+import { RECITERS } from '../../config/audio';
+import { availableTranslations, getSurah } from '../../lib/surahs';
+import { LANG_LABEL } from '../../lib/format';
+
+const { data } = getSurah('yasin');
+const langs = availableTranslations(data);
+---
+<ProseLayout
+  seo={PAGES.about}
+>
+  <p>
+    {SITE.name} is a simple, fast place to read and listen to Surah Yasin. It works well on slow connections and small
+    phones, needs no app or account, and shows the Quran as real text that you can enlarge, copy and read with a screen
+    reader.
+  </p>
+
+  <h2>Accuracy comes first</h2>
+  <p>
+    The Arabic text is the Uthmani text published by the <a href="https://tanzil.net" rel="noopener">Tanzil Project</a>,
+    which is carefully checked by specialists. We never type, edit or “correct” the Quran text or any translation by hand.
+    Every time the site is built, an automated check compares all {data.meta.verses} verses, character by character,
+    with the original source files, and the build stops if even one character is different.
+  </p>
+
+  <h2>Sources</h2>
+  <ul>
+    <li><strong>Arabic:</strong> Tanzil Quran Text (Uthmani), licensed under Creative Commons Attribution 3.0.</li>
+    {langs.map((l) => {
+      const t = data.translations[l];
+      return (
+        <li>
+          <strong>{LANG_LABEL[l]}:</strong> {t.title}{t.translator && ` by ${t.translator}`}, from{' '}
+          <a href={t.sourceUrl} rel="noopener">{t.source}</a>.
+        </li>
+      );
+    })}
+    <li>
+      <strong>Recitation:</strong> verse-by-verse recordings by {RECITERS.map((r) => r.name).join(', ')}, streamed from
+      the Islamic Network CDN and EveryAyah.com.
+    </li>
+  </ul>
+  <p>Full credits, including each translation’s version information, are at the bottom of every reading page.</p>
+
+  <h2>Found a problem?</h2>
+  <p>
+    If you notice a mistake in the text, a broken recording or anything that could be clearer, please{' '}
+    <a href="/contact/">tell us</a>. Reports about the Quran text or translations are checked against the original
+    source first, and we report translation issues to the publisher so they can be fixed for everyone.
+  </p>
+</ProseLayout>

@@ -1,0 +1,132 @@
+---
+// Read the PDFs right on the page (PDF.js viewer), download or print them.
+// The SEO text sits below the viewer.
+import { stat } from 'node:fs/promises';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PdfViewer from '../../components/pdf/PdfViewer.astro';
+import RelatedLinks from '../../components/content/RelatedLinks.astro';
+import { PDF_VARIANTS } from '../../data/pdfs';
+import pdfFiles from '../../data/pdf-files.json';
+import { getSurah } from '../../lib/surahs';
+import { PAGES } from '../../config/seo';
+import { articleSchema, fileSchema } from '../../lib/schema';
+
+const { data } = getSurah('yasin');
+const manifest = pdfFiles as Record<string, { pages: number; bytes: number }>;
+const files = await Promise.all(
+  PDF_VARIANTS.filter((v) => v.surah === 'yasin').map(async (v) => {
+    const size = (await stat(new URL(`../../../public/pdf/${v.id}.pdf`, import.meta.url))).size; // fails the build if a PDF is missing
+    const info = manifest[v.id];
+    if (!info || info.bytes !== size) throw new Error(`src/data/pdf-files.json is out of date for ${v.id}: run npm run pdf`);
+    return { ...v, href: `/pdf/${v.id}.pdf`, kb: Math.round(size / 1024), bytes: size, pages: info.pages };
+  }),
+);
+const en = data.translations.en;
+const radio = 'flex cursor-pointer items-start gap-3 rounded-sm border border-hairline p-3 transition-colors hover:border-ink/30 has-checked:border-ink has-checked:bg-hairline-soft';
+---
+<BaseLayout
+  seo={PAGES.pdf}
+  schema={[
+    articleSchema(PAGES.pdf),
+    ...files.map((f) =>
+      fileSchema({
+        name: `${f.title} PDF`,
+        description: f.note,
+        url: f.href,
+        bytes: f.bytes,
+        pages: f.pages,
+        inLanguage: f.translation ? ['ar', f.translation] : ['ar'],
+      }),
+    ),
+  ]}
+>
+  <div class="container-page pt-4 pb-10 sm:pt-6">
+    <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+      <div>
+        <p class="eyebrow">Free · A4 · No sign-up</p>
+        <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-[2rem] sm:leading-tight">{PAGES.pdf.h1}</h1>
+      </div>
+      <p class="text-sm text-mute max-sm:hidden">Read it here, or download and print.</p>
+    </header>
+
+    <div class="mt-3 grid items-start gap-6 sm:mt-4 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
+      <PdfViewer docs={files.map(({ id, href, pages, label, kb }) => ({ id, href, pages, label, kb }))} />
+
+      <!-- Desktop: download panel. -->
+      <aside class="hidden self-stretch lg:block" aria-labelledby="dl-title">
+        <div class="sticky top-20 mt-[2.4rem] rounded-md border border-hairline bg-elevated p-5">
+          <h2 id="dl-title" class="text-base font-semibold">Download</h2>
+          <fieldset class="mt-3 space-y-2">
+            <legend class="sr-only">Choose a version</legend>
+            {files.map((f, i) => (
+              <label class={radio}>
+                <input type="radio" name="pdf-version" value={f.id} checked={i === 0} class="mt-1 accent-(--color-ink)" />
+                <span>
+                  <span class="block text-sm font-medium text-ink">{f.label}</span>
+                  <span class="mt-0.5 block font-mono text-xs text-mute">{f.pages} pages · {f.kb} KB</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <a
+            href={files[0].href}
+            download
+            data-pdf-download
+            class="btn btn-primary btn-pill mt-4 w-full text-on-primary no-underline"
+          >
+            <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+            Download PDF
+          </a>
+          <button type="button" class="btn btn-ghost btn-pill mt-2 w-full" data-pdf-print>
+            <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z" /></svg>
+            Print
+          </button>
+          <p class="mt-4 text-xs leading-5 text-mute">
+            A4 · real, selectable text · <span data-pdf-chosen>{files[0].label}</span> is shown in the reader.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <section class="border-t border-hairline bg-elevated/50" aria-labelledby="about-pdf">
+    <div class="container-page py-12 sm:py-14">
+      <div class="prose-site mx-auto max-w-(--container-reading)">
+        <h2 id="about-pdf" class="mt-0!">About the Surah Yasin PDF</h2>
+        <p>
+          Download the complete Surah Yasin as a PDF to read offline, keep on your phone or print. Each file has all{' '}
+          {data.meta.verses} verses with real, selectable text and verse numbers, and a sources page at the end.
+        </p>
+
+        <h2>What is in the files</h2>
+        <ul>
+          {files.map((f) => (
+            <li><strong>{f.label}</strong> ({f.pages} pages, {f.kb} KB): {f.note}</li>
+          ))}
+          <li>
+            <strong>Arabic text:</strong> the Tanzil Uthmani text, the same script used in most printed copies of the
+            Quran, reproduced exactly as published by the Tanzil Project. The page frame and layout are our own design;
+            they are not copied from any printed mushaf.
+          </li>
+          <li>
+            <strong>English translation:</strong> {en.title}, from {en.source} (version {en.version}), with the
+            translator’s footnotes.
+          </li>
+          <li>A last page listing every source and its licence notice.</li>
+        </ul>
+
+        <h2>Printing tips</h2>
+        <p>
+          The files are set for A4 paper. On US Letter paper choose “Fit to page” in the print dialog. The Arabic is
+          large enough to read comfortably at arm’s length, so the files also work well on a tablet.
+        </p>
+        <p>
+          Please treat printed pages of the Quran with respect, and keep them in a clean place. If you would rather read
+          on screen with audio, the <a href="/">full Surah Yasin page</a> has a translation under every verse and lets
+          you listen verse by verse.
+        </p>
+      </div>
+      <div class="mx-auto mt-12 max-w-(--container-reading)"><RelatedLinks current="/surah-yasin-pdf/" /></div>
+    </div>
+  </section>
+</BaseLayout>

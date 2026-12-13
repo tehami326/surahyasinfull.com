@@ -7,11 +7,26 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/validate.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "data:build": "node scripts/fetch-data.mjs",
+    "data:download": "node scripts/fetch-data.mjs --download",
+    "validate": "node scripts/validate.mjs",
+    "postbuild": "node scripts/check-dist.mjs",
+    "pdf": "node scripts/generate-pdfs.mjs",
+    "audio:check": "node scripts/check-audio.mjs",
+    "images": "node scripts/generate-images.mjs"
   },
   "dependencies": {
-    "astro": "^7.5.1"
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "pdfjs-dist": "^6.5.438",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
   }
 }

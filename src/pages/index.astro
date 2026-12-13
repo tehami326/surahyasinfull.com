@@ -1,11 +1,186 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+// Home page. The Quran text and controls come first (SurahLayout); the guide
+// below them is original text written for this site. Facts and numbers come
+// from the validated data so they always match what the page shows.
+import SurahLayout from '../layouts/SurahLayout.astro';
+import QuickFacts from '../components/surah/QuickFacts.astro';
+import Credits from '../components/content/Credits.astro';
+import RelatedLinks from '../components/content/RelatedLinks.astro';
+import Faq from '../components/content/Faq.astro';
+import { FEATURES } from '../config/site';
+import { RECITERS } from '../config/audio';
+import { CONTENT_UPDATED, PAGES } from '../config/seo';
+import { homeFaqs } from '../data/faq';
+import { articleSchema, faqSchema } from '../lib/schema';
+import { availableTranslations, getSurah } from '../lib/surahs';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const surah = getSurah('yasin');
+const { data } = surah;
+const m = data.meta;
+const langs = availableTranslations(data);
+const faqs = homeFaqs();
+const seo = PAGES.home;
+const juz2 = m.juz.find((j) => j.fromVerse > 1);
+const updated = new Date(`${CONTENT_UPDATED}T00:00:00Z`);
+const updatedText = updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const t = data.translations;
+const names = (xs: string[]) => `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+const reciterNames = names(RECITERS.map((r) => r.name));
 ---
+<SurahLayout
+  slug="yasin"
+  {seo}
+  schema={[
+    articleSchema(seo, {
+      headline: 'Surah Yasin: the full Arabic text, its translations and an overview',
+      about: { '@type': 'Thing', name: 'Surah Yasin', alternateName: ['Ya-Sin', 'Yaseen', 'Surah 36'] },
+    }),
+    faqSchema(faqs),
+  ]}
+>
+  <article class="prose-site" aria-labelledby="guide-title">
+    <p class="font-mono text-xs text-mute">
+      Last updated: <time datetime={CONTENT_UPDATED}>{updatedText}</time>
+    </p>
+    <h2 id="guide-title" class="mt-3!">What is Surah Yasin?</h2>
+    <p>
+      Surah Yasin is the {data.surah}th chapter (surah) of the Quran. It has {m.verses} verses, which are divided into
+      {' '}{m.rukus} sections called rukus. It is a Makki surah, which means it was revealed in Makkah, before the Prophet
+      Muhammad ﷺ moved to Madinah. In the usual division of the Quran into thirty parts, it starts in Juz {m.juz[0].juz}
+      {juz2 && <> and runs into Juz {juz2.juz}, which begins at verse {juz2.fromVerse}</>}.
+    </p>
+    <p>
+      The surah takes its name from its first verse, which is made of two Arabic letters: ya and sin. These are among
+      the “disconnected letters” that open 29 surahs. Scholars have given different explanations of them, and many say
+      their full meaning is known only to Allah. So when people ask about the Surah Yasin meaning of its name, the
+      simple answer is that it is named after these two letters.
+    </p>
 
-<Layout>
-	<Welcome />
-</Layout>
+    <h2>Main themes of Surah Yasin</h2>
+    <p>
+      This is a short overview of what the surah talks about, to help you follow it as you read. It is not a tafsir
+      (commentary) and it is not a religious ruling; for that, please ask a qualified scholar.
+    </p>
+    <h3>The message and the messenger</h3>
+    <p>
+      The surah opens by swearing by the Quran and telling the Prophet ﷺ that he is one of the messengers, sent to warn
+      a people whose forefathers had not been warned (verses 1–12).
+    </p>
+    <h3>The people of the town</h3>
+    <p>
+      From verse 13, it tells the story of a town to which messengers were sent. The people rejected them, and a man
+      came running from the far end of the town to urge his people to follow the messengers (verses 13–32).
+    </p>
+    <h3>Signs in nature</h3>
+    <p>
+      The third section points to signs in the world around us: dead land brought back to life, night and day, the sun
+      and the moon each on its course, and ships carried over the sea (verses 33–50).
+    </p>
+    <h3>Resurrection and the Day of Judgement</h3>
+    <p>
+      The last part speaks about the Horn being blown, people rising from their graves, and the Day of Judgement. It
+      ends with an answer to anyone who asks who can bring dry bones back to life: the One who created them the first
+      time (verses 51–83).
+    </p>
+
+    <h2>Read the Surah Yasin full Arabic text online</h2>
+    <p>
+      The Arabic text on this page is the Uthmani script from the Tanzil Project, shown exactly as
+      published. It is real text, not a scanned image, so it stays sharp at any size and works with screen readers.
+    </p>
+    <ul>
+      <li><strong>Mushaf view</strong> shows the surah as continuous text, like a printed page, for smooth reading.</li>
+      <li><strong>Verse by verse</strong> shows each verse with its translation and buttons to play, copy or share it.</li>
+      <li><strong>Go to verse</strong> takes you straight to any verse. The site also remembers where you stopped.</li>
+    </ul>
+    <p>
+      For Surah Yasin reading on a phone, you can make the Arabic larger, switch to a simpler Arabic font, or turn on the
+      dark theme. Every verse also has its own page, listed at the end of this guide.
+    </p>
+
+    <h2>Surah Yasin translation: English, Urdu, Hindi and Bangla</h2>
+    <p>
+      Each translation is shown word for word as its publisher released it, with the translator’s notes tucked under a
+      small “Notes” button.
+    </p>
+    <ul>
+      <li>
+        <a href="/surah-yasin-english/">English translation</a>: the translation by {t.en.publisher}, from
+        {' '}{t.en.source}.
+      </li>
+      {langs.includes('ur') && (
+        <li>
+          <a href="/surah-yasin-urdu/">Surah Yasin with Urdu translation</a>: the translation by {t.ur!.translator}, from
+          {' '}{t.ur!.source}, set in Nastaliq script.
+        </li>
+      )}
+      {langs.includes('hi') && (
+        <li>
+          <a href="/surah-yasin-hindi/">Hindi translation</a>: the translation by {t.hi!.translator},
+          from {t.hi!.source}, in Devanagari script.
+        </li>
+      )}
+      <li>
+        {FEATURES.banglaTranslation ? (
+          <><a href="/surah-yasin-bangla/">Bangla translation</a>: the Bengali translation, shown under every verse.</>
+        ) : (
+          <>Bangla: a Bengali translation page is being prepared and will be added once its source is confirmed.</>
+        )}
+      </li>
+    </ul>
+
+    <h2>Listen to the recitation</h2>
+    <p>
+      Press “Play full surah” to hear all {m.verses} verses from the Bismillah to the end, or press play on any verse to
+      start there. The verse being recited is highlighted, and the page follows along. You can choose from four
+      reciters: {reciterNames}. In the player you can also repeat a verse, which helps with memorising, or slow the
+      recitation down. The <a href="/surah-yasin-audio/">audio page</a> has more about each reciter.
+    </p>
+
+    <h2>Download the Surah Yasin full PDF</h2>
+    <p>
+      If you want to read offline or print, the <a href="/surah-yasin-pdf/">PDF download page</a> lets you read both
+      files online and download them for free. One is the Arabic only, laid out in mushaf-style pages; the other is the
+      Arabic with the English translation. Both are A4 size, with real, selectable text.
+    </p>
+
+    <h2>Images and calligraphy</h2>
+    <p>
+      We also made a Surah Yasin full image set: each mushaf-style page as a picture, one tall image of the whole surah,
+      and a few calligraphy designs of its name. They are made from the same verified text and are free to
+      download as PNG or JPG on the <a href="/surah-yasin-image/">images and calligraphy page</a>.
+    </p>
+
+    <h2>Benefits of Surah Yasin</h2>
+    <p>
+      Many narrations about the virtues of this surah are weak, and some are not reliable at all. That is why this page
+      makes no claims about its benefits.{' '}
+      {FEATURES.benefitsPage ? (
+        <>The <a href="/surah-yasin-benefits/">benefits page</a> lists the best-known narrations with their sources and how scholars graded them.</>
+      ) : (
+        <>A separate page that lists the best-known narrations, each with its source and grading, will be published once every reference has been checked.</>
+      )}
+    </p>
+
+    <h2>Verse by verse</h2>
+    <p>
+      Each verse has its own page with the Arabic, every translation and the audio. For example, open <a href="/ayat/9/">Surah
+      Yasin ayat 9</a>, or pick any verse below.
+    </p>
+  </article>
+
+  <nav aria-label="All verses of Surah Yasin">
+    <ol class="grid list-none grid-cols-8 gap-1.5 ps-0 text-sm sm:grid-cols-12">
+      {data.verses.map((v) => (
+        <li>
+          <a href={`/ayat/${v.n}/`} aria-label={`Surah Yasin ayat ${v.n}`} class="flex h-9 items-center justify-center rounded-sm border border-hairline bg-elevated font-mono text-ink no-underline hover:border-ink/30">{v.n}</a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <Faq faqs={faqs} title="Surah Yasin FAQs" />
+  <QuickFacts data={data} name={surah.name} />
+  <RelatedLinks current="/" />
+  <Credits data={data} langs={langs} />
+</SurahLayout>

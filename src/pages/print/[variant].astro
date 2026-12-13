@@ -1,0 +1,104 @@
+---
+// Print-only pages that scripts/generate-pdfs.mjs turns into the PDF downloads.
+// noindex and excluded from the sitemap.
+import type { GetStaticPaths } from 'astro';
+import { Font } from 'astro:assets';
+import '../../styles/global.css';
+import { SITE } from '../../config/site';
+import { toArabicDigits } from '../../lib/format';
+import { getSurah, splitFootnotes, type TranslationLang } from '../../lib/surahs';
+import { PDF_VARIANTS, type PdfVariant } from '../../data/pdfs';
+import tanzilRaw from '../../../data/raw/quran-uthmani.txt?raw';
+import MushafPrint from '../../components/print/MushafPrint.astro';
+
+export const getStaticPaths = (() =>
+  PDF_VARIANTS.map((variant) => ({ params: { variant: variant.id }, props: { variant } }))) satisfies GetStaticPaths;
+
+const { variant } = Astro.props as { variant: PdfVariant };
+const surah = getSurah(variant.surah);
+const { data } = surah;
+const lang = variant.translation as TranslationLang | null;
+const tr = lang ? data.translations[lang] : null;
+// Tanzil's copyright block, copied from the raw file so it stays verbatim.
+const tanzilNotice = tanzilRaw.slice(tanzilRaw.indexOf('# PLEASE DO NOT REMOVE')).replace(/\r\n/g, '\n').trim();
+if (!tanzilNotice.includes('Tanzil Quran Text')) throw new Error('Tanzil copyright block not found');
+---
+{variant.style === 'mushaf' ? (
+  <MushafPrint data={data} title={variant.title} tanzilNotice={tanzilNotice} />
+) : (
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{variant.title}</title>
+    <Font cssVariable="--font-geist" />
+    <Font cssVariable="--font-amiri-quran" preload />
+    {lang === 'ur' && <Font cssVariable="--font-nastaliq" />}
+    {lang === 'hi' && <Font cssVariable="--font-devanagari" />}
+    <style is:inline>
+      @page { size: A4; margin: 18mm 16mm 20mm; }
+      html, body { background: #fff; color: #171717; }
+      body { font-size: 11pt; }
+      .print-quran { font-family: var(--font-amiri-quran), serif; line-height: 2.2; direction: rtl; text-align: justify; color: #171717; }
+      .flow { font-size: 21pt; text-align-last: center; }
+      .verse { break-inside: avoid; padding-block: 4mm; border-bottom: 0.5pt solid #ebebeb; }
+      .verse .print-quran { font-size: 19pt; text-align: right; }
+      .credits { break-before: page; }
+      pre { white-space: pre-wrap; font-size: 8pt; line-height: 1.45; }
+    </style>
+  </head>
+  <body data-print-list>
+    <header class="text-center">
+      <p class="text-xs tracking-wide uppercase" style="color:#707070">Surah {data.surah} · {data.meta.verses} verses · {data.meta.revelation === 'Meccan' ? 'Makki' : 'Madani'}</p>
+      <p lang="ar" dir="rtl" class="print-quran mt-2" style="font-size:34pt;text-align:center;line-height:2.2">{data.meta.nameArabic}</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight">{variant.heading}</h1>
+      <p lang="ar" dir="rtl" class="print-quran mt-4" style="font-size:20pt;text-align:center">{data.bismillah}</p>
+    </header>
+
+    {lang === null ? (
+      <p lang="ar" dir="rtl" class="print-quran flow mt-4">
+        {data.verses.map((v) => (
+          <><span data-ar data-n={v.n}>{v.ar}</span> <span style="white-space:nowrap">{'۝' + toArabicDigits(v.n)}</span>{' '}</>
+        ))}
+      </p>
+    ) : (
+      <div class="mt-4">
+        {data.verses.map((v) => {
+          const t = v.tr[lang]!;
+          const notes = splitFootnotes(t.footnotes);
+          return (
+            <section class="verse">
+              <p lang="ar" dir="rtl" class="print-quran"><span data-ar data-n={v.n}>{v.ar}</span> <span style="white-space:nowrap">{'۝' + toArabicDigits(v.n)}</span></p>
+              <p lang={lang} dir={lang === 'ur' ? 'rtl' : 'ltr'} class="mt-1" style="line-height:1.6">
+                <span style="color:#707070;font-size:8.5pt">{data.surah}:{v.n}</span>&nbsp; {t.text}
+              </p>
+              {notes.map((n) => <p lang={lang} style="font-size:8.5pt;color:#4d4d4d;margin-top:1mm">[{n.mark}] {n.text}</p>)}
+            </section>
+          );
+        })}
+      </div>
+    )}
+
+    <section class="credits">
+      <h2 class="text-lg font-semibold">Sources and credits</h2>
+      <p class="mt-2">
+        Downloaded free from {SITE.url.replace('https://', '')}. Read online with audio at {SITE.url}/.
+      </p>
+      <h3 class="mt-5 font-semibold">Arabic text</h3>
+      <p class="mt-1">Tanzil Quran Text, Uthmani, from https://tanzil.net. Reproduced verbatim:</p>
+      <pre class="mt-2 font-mono">{tanzilNotice}</pre>
+      {tr && (
+        <>
+          <h3 class="mt-5 font-semibold">Translation</h3>
+          <p class="mt-1">
+            {tr.title}{tr.translator && `, translated by ${tr.translator}`}{tr.publisher && `, issued by ${tr.publisher}`}.
+            Source: {tr.source} ({tr.sourceUrl}), {tr.source === 'QuranEnc.com' ? `version ${tr.version}` : tr.version}.
+            Reproduced without changes. Translation information from the source:
+          </p>
+          <pre class="mt-2 font-mono">{tr.info.replace(/\r\n/g, '\n')}</pre>
+        </>
+      )}
+    </section>
+  </body>
+</html>
+)}

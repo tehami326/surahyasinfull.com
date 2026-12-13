@@ -1,0 +1,3 @@
+# Source texts are checksummed: never let git rewrite their bytes.
+data/raw/** -text
+src/data/surahs/*.json text eol=lf

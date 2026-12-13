@@ -1,0 +1,145 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { ADS, SITE, adsOn } from '../config/site';
+import HeadBootstrap from '../components/layout/HeadBootstrap.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import { breadcrumbSchema, webPageSchema, websiteSchema } from '../lib/schema';
+import { OG_IMAGES, fullTitle, ogImagePath, type OgKind, type PageSeo } from '../config/seo';
+
+interface Props {
+  /** The page's SEO entry from src/config/seo.ts (title, description, OG image, crumb). */
+  seo?: PageSeo;
+  /** Only for pages without an SEO entry (404): full title and description. */
+  title?: string;
+  description?: string;
+  /** Breadcrumb trail after "Home" when it is more than the page itself (verse pages). */
+  crumbs?: { name: string; path: string }[];
+  /** Preload the Quran font. Only pages that show the surah need it. */
+  preloadQuranFont?: boolean;
+  noindex?: boolean;
+  /** Translation shown before any saved reading setting applies. */
+  defaultTranslation?: 'en' | 'ur' | 'hi';
+  /** Translations this page can show (surah pages only). */
+  translations?: ('en' | 'ur' | 'hi')[];
+  /** Language landing pages always open in their own translation. */
+  lockTranslation?: boolean;
+  /** Reading views this page offers, first = default (surah pages only). */
+  views?: string[];
+  defaultView?: string;
+  lockView?: boolean;
+  /** Extra JSON-LD objects (WebPage, Article, FAQPage...). WebSite and BreadcrumbList are added here. */
+  schema?: Record<string, unknown>[];
+}
+
+const {
+  seo,
+  crumbs,
+  preloadQuranFont = false,
+  noindex = false,
+  defaultTranslation = 'en',
+  translations = [],
+  lockTranslation = false,
+  views = [],
+  defaultView,
+  lockView = false,
+  schema = [],
+} = Astro.props;
+const title = seo ? fullTitle(seo.title) : Astro.props.title!;
+const description = seo?.description ?? Astro.props.description!;
+const path = Astro.url.pathname;
+const isHome = path === '/';
+const canonical = new URL(path, Astro.site ?? SITE.url).href;
+const ogKind: OgKind = seo?.og ?? 'site';
+const ogImage = new URL(ogImagePath(ogKind), SITE.url).href;
+const ogAlt = OG_IMAGES[ogKind].alt;
+// Open Graph type: "website" for the home page, "article" for the others.
+const ogType = isHome ? 'website' : 'article';
+const trail = [
+  { name: 'Home', path: '/' },
+  ...(isHome ? [] : (crumbs ?? [{ name: seo?.crumb ?? seo?.h1 ?? title, path }])),
+];
+const ld = noindex ? [] : [websiteSchema(), ...(seo ? [webPageSchema(seo)] : []), breadcrumbSchema(trail), ...schema];
+---
+<!doctype html>
+<html
+  lang="en"
+  dir="ltr"
+  data-theme="light"
+  data-tr={defaultTranslation}
+  data-tr-default={defaultTranslation}
+  data-tr-available={translations.length ? translations.join(' ') : undefined}
+  data-tr-lock={lockTranslation ? '' : undefined}
+  data-views={views.length ? views.join(' ') : undefined}
+  data-view={views.length ? (defaultView ?? views[0]) : undefined}
+  data-view-lock={lockView ? '' : undefined}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Before HeadBootstrap, which points both at the site's own theme. -->
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <HeadBootstrap />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    {ld.length > 0 && <JsonLd data={ld} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <Font cssVariable="--font-geist" />
+    <Font cssVariable="--font-geist-mono" />
+    <Font cssVariable="--font-amiri-quran" preload={preloadQuranFont} />
+    <!-- Declared but never preloaded: the browser fetches these only when used. -->
+    <Font cssVariable="--font-scheherazade" />
+    <Font cssVariable="--font-nastaliq" />
+    <Font cssVariable="--font-devanagari" />
+    {adsOn() && !noindex && (
+      <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}`} crossorigin="anonymous" />
+    )}
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary"
+    >
+      Skip to content
+    </a>
+    <Header>
+      <slot name="header-actions" slot="actions" />
+    </Header>
+    <main id="main" class="flex-1">
+      {trail.length > 1 && !noindex && <Breadcrumbs trail={trail} />}
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

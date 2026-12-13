@@ -1,0 +1,39 @@
+---
+import type { SurahData } from '../../lib/surahs';
+
+interface Props {
+  data: SurahData;
+  name: string;
+}
+
+const { data, name } = Astro.props;
+const m = data.meta;
+const rukuRanges = m.rukuStarts.map((start, i) => {
+  const end = (m.rukuStarts[i + 1] ?? m.verses + 1) - 1;
+  return `${i + 1}: ${start}–${end}`;
+});
+const rows: [string, string][] = [
+  ['Surah number', String(data.surah)],
+  ['Name', `${name} (${m.nameArabic})`],
+  ['Verses (ayat)', String(m.verses)],
+  ['Rukus', `${m.rukus} (${rukuRanges.join(', ')})`],
+  ['Place of revelation', m.revelation === 'Meccan' ? 'Makkah (Makki surah)' : 'Madinah (Madani surah)'],
+  ['Order of revelation', String(m.revelationOrder)],
+  ['Juz (para)', m.juz.map((j, i) => `${j.juz} (verses ${j.fromVerse}–${(m.juz[i + 1]?.fromVerse ?? m.verses + 1) - 1})`).join(', ')],
+  ['Sajdah (prostration) verses', m.sajda.length ? m.sajda.map((s) => s.verse).join(', ') : 'None'],
+];
+---
+<section aria-labelledby="facts-title" class="card">
+  <h2 id="facts-title" class="text-heading-md">Quick facts about Surah {name}</h2>
+  <table class="mt-4 w-full text-left text-sm">
+    <tbody class="divide-y divide-hairline">
+      {rows.map(([k, v]) => (
+        <tr>
+          <th scope="row" class="w-2/5 py-3 pe-4 align-top font-medium text-ink">{k}</th>
+          <td class="py-3 align-top">{k === 'Name' ? <>{name} (<span lang="ar" dir="rtl" class="font-quran text-lg">{m.nameArabic}</span>)</> : v}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="mt-4 text-xs leading-5 text-mute">Verse, ruku, juz and revelation-order data from the Tanzil Quran metadata.</p>
+</section>

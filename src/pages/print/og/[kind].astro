@@ -1,0 +1,52 @@
+---
+// Sources for the 1200×630 social images, one per page type
+// (scripts/generate-images.mjs screenshots /print/og/<kind>/ into public/og/).
+import type { GetStaticPaths } from 'astro';
+import { Font } from 'astro:assets';
+import '../../../styles/global.css';
+import { OG_IMAGES, type OgKind } from '../../../config/seo';
+import { getSurah } from '../../../lib/surahs';
+import InkCenter from '../../../components/print/InkCenter.astro';
+
+export const getStaticPaths = (() =>
+  (Object.keys(OG_IMAGES) as OgKind[]).map((kind) => ({ params: { kind }, props: { kind } }))) satisfies GetStaticPaths;
+
+const { kind } = Astro.props as { kind: OgKind };
+const og = OG_IMAGES[kind];
+const { data } = getSurah('yasin');
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>OG image: {og.title}</title>
+    <Font cssVariable="--font-geist" />
+    <Font cssVariable="--font-geist-mono" />
+    <Font cssVariable="--font-amiri-quran" preload />
+    <style is:inline>
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fafafa; }
+    </style>
+  </head>
+  <body>
+    <div class="relative flex h-[630px] w-[1200px] items-center gap-16 px-24" style="background:
+      radial-gradient(40% 55% at 12% 25%, color-mix(in oklab, var(--color-mesh-cyan) 20%, transparent), transparent),
+      radial-gradient(40% 55% at 90% 20%, color-mix(in oklab, var(--color-mesh-pink) 14%, transparent), transparent),
+      radial-gradient(45% 60% at 75% 95%, color-mix(in oklab, var(--color-mesh-amber) 20%, transparent), transparent),
+      radial-gradient(45% 60% at 30% 90%, color-mix(in oklab, var(--color-mesh-blue) 14%, transparent), transparent), #fafafa">
+      <div class="flex size-[330px] shrink-0 items-center justify-center rounded-[28px] border border-hairline bg-white shadow-[0_8px_40px_rgb(0_0_0/0.06)]">
+        <p lang="ar" dir="rtl" data-ink-center style="font-family: var(--font-amiri-quran), serif; font-size: 190px; line-height: 1; color: #171717">{data.meta.nameArabic}</p>
+      </div>
+      <div class="min-w-0">
+        <p class="font-mono text-[20px] tracking-[0.12em] text-mute uppercase">Surah {data.surah} · {data.meta.verses} verses · Makki</p>
+        <p class="mt-5 text-[68px] leading-[1.02] font-semibold tracking-[-0.04em] text-ink">{og.title}</p>
+        <p class="mt-6 text-[28px] leading-snug text-body">{og.subtitle}</p>
+      </div>
+      <div class="absolute bottom-9 left-24 flex items-center gap-3">
+        <img src="/favicon.svg" width="30" height="30" alt="" />
+        <span class="text-[22px] font-medium text-ink">surahyasinfull.com</span>
+      </div>
+    </div>
+    <InkCenter />
+  </body>
+</html>

@@ -1,0 +1,88 @@
+---
+import { PAGES } from '../../config/seo';
+import ProseLayout from '../../layouts/ProseLayout.astro';
+import { ADS, SITE } from '../../config/site';
+import { AUDIO_HOSTS } from '../../config/audio';
+import { LEGAL_UPDATED } from '../../config/legal';
+
+const audioHosts = Object.values(AUDIO_HOSTS).map((h) => new URL(h.base).hostname);
+---
+<ProseLayout
+  seo={PAGES.privacy}
+  updated={`Last updated ${LEGAL_UPDATED}`}
+>
+  <p>
+    This policy explains what happens to your information when you use {SITE.url.replace('https://', '')} (“the
+    site”). In short: you do not need an account, we do not ask for your name or email address, and your reading
+    settings stay on your own device.
+  </p>
+
+  <h2>Information stored on your device</h2>
+  <p>
+    The site uses your browser’s local storage, not cookies, to remember your choices between visits. This information
+    never leaves your device and we cannot see it:
+  </p>
+  <ul>
+    <li>light or dark theme;</li>
+    <li>reading settings, such as the translation language, Arabic font and text sizes;</li>
+    <li>the last verse you read, so the site can offer to take you back to it;</li>
+    <li>your chosen reciter and playback speed.</li>
+  </ul>
+  <p>You can delete this information at any time by clearing your browser’s site data for this site.</p>
+
+  <h2>Audio recitations</h2>
+  <p>
+    When you press play, your browser downloads the recitation directly from {audioHosts.join(' or ')}. Like any
+    website, those services receive your IP address and standard browser information so they can send you the file.
+    Nothing is downloaded from them until you press play. Their own privacy practices apply to those requests.
+  </p>
+
+  <h2>Hosting</h2>
+  <p>
+    The site is hosted on Cloudflare Pages. To deliver pages and protect the site from abuse, Cloudflare processes
+    technical information such as your IP address, browser type and the pages requested. See{' '}
+    <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare’s privacy policy</a>.
+  </p>
+
+  <h2>Fonts and other files</h2>
+  <p>All fonts, styles and scripts are served from this site itself, not from third-party font or script services.</p>
+
+  {ADS.enabled ? (
+    <>
+      <h2>Advertising</h2>
+      <p>
+        The site shows ads served by Google AdSense. Google and its partners may use cookies or similar technologies to
+        show ads based on your visits to this and other websites. You can learn how Google uses this information at{' '}
+        <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">How Google uses information from sites that use its services</a>,
+        and turn off personalised ads in{' '}
+        <a href="https://adssettings.google.com" rel="noopener">Google’s ad settings</a>. Where the law requires it, we ask
+        for your consent before personalised ads are shown.
+      </p>
+    </>
+  ) : (
+    <>
+      <h2>Advertising and analytics</h2>
+      <p>
+        The site currently shows no ads and uses no analytics or tracking tools. If this changes, this policy will be
+        updated before the change takes effect.
+      </p>
+    </>
+  )}
+
+  <h2>Sharing and copying</h2>
+  <p>
+    The share button opens your device’s own share menu, and the copy button uses your clipboard. The site does not see
+    where you share or what you paste.
+  </p>
+
+  <h2>Children</h2>
+  <p>The site does not knowingly collect personal information from anyone, including children.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>We will post any changes on this page and update the date at the top.</p>
+
+  <h2>Contact</h2>
+  <p>
+    Questions about this policy can be sent to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+  </p>
+</ProseLayout>

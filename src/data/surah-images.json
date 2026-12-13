@@ -1,0 +1,90 @@
+{
+  "surah-yasin-page-1": {
+    "kind": "page",
+    "page": 1,
+    "pages": 5,
+    "from": 1,
+    "to": 16,
+    "width": 1587,
+    "height": 2245,
+    "png": 431936,
+    "jpg": 448819
+  },
+  "surah-yasin-page-2": {
+    "kind": "page",
+    "page": 2,
+    "pages": 5,
+    "from": 17,
+    "to": 34,
+    "width": 1587,
+    "height": 2245,
+    "png": 489080,
+    "jpg": 485179
+  },
+  "surah-yasin-page-3": {
+    "kind": "page",
+    "page": 3,
+    "pages": 5,
+    "from": 35,
+    "to": 51,
+    "width": 1587,
+    "height": 2245,
+    "png": 494228,
+    "jpg": 496224
+  },
+  "surah-yasin-page-4": {
+    "kind": "page",
+    "page": 4,
+    "pages": 5,
+    "from": 52,
+    "to": 70,
+    "width": 1587,
+    "height": 2245,
+    "png": 498910,
+    "jpg": 490573
+  },
+  "surah-yasin-page-5": {
+    "kind": "page",
+    "page": 5,
+    "pages": 5,
+    "from": 71,
+    "to": 83,
+    "width": 1587,
+    "height": 2245,
+    "png": 359456,
+    "jpg": 382580
+  },
+  "surah-yasin-full-image": {
+    "kind": "full",
+    "from": 1,
+    "to": 83,
+    "width": 1500,
+    "height": 6295,
+    "png": 1450408,
+    "jpg": 1941139
+  },
+  "surah-yasin-calligraphy-1": {
+    "kind": "calligraphy",
+    "design": 1,
+    "width": 2160,
+    "height": 2160,
+    "png": 75081,
+    "jpg": 133125
+  },
+  "surah-yasin-calligraphy-2": {
+    "kind": "calligraphy",
+    "design": 2,
+    "width": 2160,
+    "height": 2160,
+    "png": 374749,
+    "jpg": 272430
+  },
+  "surah-yasin-calligraphy-3": {
+    "kind": "calligraphy",
+    "design": 3,
+    "width": 2160,
+    "height": 2160,
+    "png": 1507011,
+    "jpg": 100308
+  }
+}

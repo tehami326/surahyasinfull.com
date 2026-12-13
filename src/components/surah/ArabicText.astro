@@ -1,0 +1,12 @@
+---
+// Verse text with no line break between a word and its pause sign (or the
+// hizb sign ۞ and its word). The characters are exactly the source text.
+import { arabicGroups } from '../../lib/format';
+interface Props {
+  text: string;
+}
+const groups = arabicGroups(Astro.props.text);
+---
+{groups.map((g, i) => (
+  <>{i > 0 && ' '}{g.includes(' ') ? <span class="whitespace-nowrap">{g}</span> : g}</>
+))}

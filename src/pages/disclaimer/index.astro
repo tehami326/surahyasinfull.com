@@ -1,0 +1,47 @@
+---
+import { PAGES } from '../../config/seo';
+import ProseLayout from '../../layouts/ProseLayout.astro';
+import { ADS, SITE } from '../../config/site';
+import { LEGAL_UPDATED } from '../../config/legal';
+---
+<ProseLayout
+  seo={PAGES.disclaimer}
+  updated={`Last updated ${LEGAL_UPDATED}`}
+>
+  <h2>Translations are not the Quran itself</h2>
+  <p>
+    The Quran is the Arabic text. Every translation is a human effort to explain its meaning in another language, and
+    translators sometimes differ. Words in brackets are added by the translator to make the meaning clearer. When in
+    doubt, refer to the Arabic and to qualified scholars.
+  </p>
+
+  <h2>Not religious rulings</h2>
+  <p>
+    {SITE.name} is a reading and listening tool. Nothing on the site is a religious ruling (fatwa). Information about the
+    virtues of Surah Yasin is given with its hadith source and its grading by scholars of hadith, so that you can see how
+    reliable each report is. For guidance on worship and practice, please consult a qualified scholar.
+  </p>
+
+  <h2>Independent site</h2>
+  <p>
+    The site is independent. It is not affiliated with or endorsed by the Tanzil Project, QuranEnc.com, the translators,
+    the reciters or the audio services whose work it credits.
+  </p>
+
+  <h2>Accuracy</h2>
+  <p>
+    The Arabic text and translations are checked automatically against their original sources on every update. If you
+    still find a problem, please <a href="/contact/">let us know</a>.
+  </p>
+
+  {ADS.enabled && (
+    <>
+      <h2>Advertising</h2>
+      <p>
+        Ads are chosen and served by Google, not by us, and showing an ad does not mean we endorse what it advertises.
+        We block categories that are inappropriate next to the Quran. If you see an ad that should not be here, please
+        tell us with a screenshot.
+      </p>
+    </>
+  )}
+</ProseLayout>

@@ -1,0 +1,16 @@
+---
+import type { SurahData, TranslationLang } from '../../lib/surahs';
+
+interface Props {
+  data: SurahData;
+  lang: TranslationLang;
+}
+
+const { data, lang } = Astro.props;
+const t = data.translations[lang];
+const who = t.translator ?? t.publisher;
+const version = t.source === 'QuranEnc.com' ? `version ${t.version}` : t.version.replace('Last Update:', 'last updated');
+---
+<p data-tr-lang={lang} class="text-xs leading-5 text-mute">
+  {lang === 'ur' ? 'Urdu' : lang === 'hi' ? 'Hindi' : 'English'} translation: {who}{t.publisher && t.translator && <>{' '}· Publisher: {t.publisher}</>}{' '}· Source: <a href={t.sourceUrl} class="underline hover:text-ink" rel="noopener">{t.source}</a>, {version}
+</p>

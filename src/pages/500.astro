@@ -1,0 +1,57 @@
+---
+// 500: shown when the server fails. It must work even if the rest of the site
+// is unavailable, so it is one self-contained file: inline CSS, system fonts,
+// no images, no external files. Not indexed and not in the sitemap.
+// The site is fully static, so Astro itself never serves it; it is built to
+// dist/500.html for the host (e.g. a Cloudflare custom 5xx error page).
+import { SITE } from '../config/site';
+---
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Something went wrong | {SITE.name}</title>
+    <meta name="description" content="A problem on our side stopped this page from loading. Please try again in a moment." />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <style is:inline>
+      :root { color-scheme: light dark; --bg: #fafafa; --card: #fff; --ink: #171717; --body: #4d4d4d; --mute: #707070; --line: #ebebeb; --link: #0761d1; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0a; --card: #111; --ink: #ededed; --body: #a1a1a1; --mute: #8f8f8f; --line: #262626; --link: #3291ff; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--body);
+        font: 16px/1.75 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      main { width: 100%; max-width: 32rem; text-align: center; }
+      .mark { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--ink); color: var(--bg); }
+      .eyebrow { margin: 28px 0 0; font: 500 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+      h1 { margin: 12px 0 0; color: var(--ink); font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.04em; font-weight: 600; }
+      p { margin: 16px auto 0; max-width: 28rem; }
+      .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+      .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1;
+        text-decoration: none; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+      .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+      .small { margin-top: 32px; font-size: 14px; color: var(--mute); }
+      a.inline { color: var(--link); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="-1 -1 2 2"><path fill="currentColor" d="M0 -1L.26 -.63L.71 -.71L.63 -.26L1 0L.63 .26L.71 .71L.26 .63L0 1L-.26 .63L-.71 .71L-.63 .26L-1 0L-.63 -.26L-.71 -.71L-.26 -.63Z" /></svg>
+      </span>
+      <p class="eyebrow">Error 500</p>
+      <h1>Something went wrong</h1>
+      <p>
+        The page could not load because of a problem on our side. Please try again in a moment. If it keeps happening,
+        let us know at <a class="inline" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+      </p>
+      <div class="actions">
+        <button type="button" class="btn primary" onclick="location.reload()">Try again</button>
+        <a class="btn" href="/">Go to the home page</a>
+      </div>
+      <p class="small">{SITE.name}</p>
+    </main>
+  </body>
+</html>

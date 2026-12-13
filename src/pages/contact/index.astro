@@ -1,0 +1,23 @@
+---
+import { PAGES } from '../../config/seo';
+import ProseLayout from '../../layouts/ProseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<ProseLayout
+  seo={PAGES.contact}
+>
+  <p>
+    Email us at <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>. We read every message and reply as
+    soon as we can.
+  </p>
+  <h2>To help us fix a problem quickly</h2>
+  <ul>
+    <li>Give the verse number, for example 36:12, or copy the link to the verse.</li>
+    <li>Say which translation or reciter you were using.</li>
+    <li>For display problems, tell us your device and browser.</li>
+  </ul>
+  <p>
+    We cannot answer religious rulings (fatwa) by email. For questions about Islamic practice, please ask a qualified
+    scholar you trust.
+  </p>
+</ProseLayout>

@@ -1,0 +1,54 @@
+---
+// Runs before first paint so the page never flashes the wrong theme, font,
+// size or translation. Kept tiny and inline on purpose; every storage read is
+// wrapped so private-mode or blocked storage just falls back to defaults.
+// Settings shape (localStorage "sy:settings"): see src/scripts/settings.ts.
+---
+<script is:inline>
+  (function () {
+    var d = document.documentElement;
+    // Light for everyone until they pick dark with the toggle. The system
+    // dark-mode setting is deliberately ignored (owner's decision).
+    var theme = 'light';
+    try {
+      if (localStorage.getItem('sy:theme') === 'dark') theme = 'dark';
+    } catch (e) {}
+    d.setAttribute('data-theme', theme);
+    // Both theme-color tags (light/dark OS) follow the site's own theme.
+    var tc = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < tc.length; i++) tc[i].setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#fafafa');
+
+    // Reading view (surah pages): mushaf | verses | virtues.
+    var views = (d.getAttribute('data-views') || '').split(' ');
+    if (views.length > 1) {
+      var view = d.getAttribute('data-view');
+      var saved = null;
+      try {
+        saved = localStorage.getItem('sy:view');
+      } catch (e) {}
+      // Language pages (data-view-lock) always open on their translation.
+      if (!d.hasAttribute('data-view-lock') && views.indexOf(saved) > -1) view = saved;
+      // A link to one verse or footnote opens it with its translation.
+      if (/^#(verse|fn)-/.test(location.hash) && views.indexOf('verses') > -1) view = 'verses';
+      d.setAttribute('data-view', view);
+    }
+
+    var s = {};
+    try {
+      s = JSON.parse(localStorage.getItem('sy:settings') || '{}') || {};
+    } catch (e) {}
+    var available = (d.getAttribute('data-tr-available') || '').split(' ');
+    // Language landing pages (data-tr-lock) always open in their own language.
+    if (!d.hasAttribute('data-tr-lock') && available.indexOf(s.tr) > -1) d.setAttribute('data-tr', s.tr);
+    if (s.mode === 'arabic') d.setAttribute('data-mode', 'arabic');
+    // Saved reciter, so the control bar shows the right name immediately.
+    try {
+      var a = JSON.parse(localStorage.getItem('sy:audio') || '{}') || {};
+      if (/^[a-z-]{2,40}$/.test(a.reciter)) d.setAttribute('data-reciter', a.reciter);
+    } catch (e) {}
+    if (s.arfont === 'simple') d.setAttribute('data-arfont', 'simple');
+    if (s.translit === true) d.setAttribute('data-translit-on', '');
+    if (s.ar >= 20 && s.ar <= 48) d.style.setProperty('--arabic-size', s.ar + 'px');
+    if (s.trs >= 12 && s.trs <= 28) d.style.setProperty('--translation-size', s.trs + 'px');
+  })();
+</script>

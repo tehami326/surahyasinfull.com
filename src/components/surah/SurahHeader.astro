@@ -1,0 +1,53 @@
+---
+// Compact title block: small Arabic name, the page <h1> and one info line.
+// Plain canvas background (DESIGN.md), no decoration, so the Quran text
+// starts as high on the screen as possible.
+import type { SurahData } from '../../lib/surahs';
+
+interface Props {
+  data: SurahData;
+  /** Page heading; landing pages use their own. */
+  h1: string;
+  /** Quick links shown as small chips under the title. */
+  links?: { href: string; label: string }[];
+}
+
+const { data, h1, links = [] } = Astro.props;
+const here = Astro.url.pathname;
+const m = data.meta;
+const place = m.revelation === 'Meccan' ? 'Makki' : 'Madani';
+const juz = m.juz.map((j) => j.juz).join('–');
+---
+<section class="relative z-[35] border-b border-hairline bg-canvas">
+  <div class="container-page py-4 sm:py-6">
+    <div class="mx-auto max-w-(--container-reading)">
+      <div class="flex items-center gap-3 sm:gap-4">
+        <p lang="ar" dir="rtl" aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-md border border-hairline bg-elevated pb-1 font-quran text-[1.65rem] leading-none text-ink sm:size-14 sm:text-3xl">{m.nameArabic}</p>
+        <div class="min-w-0">
+          <h1 class="text-2xl leading-tight font-semibold tracking-tight text-ink sm:text-[2rem]">{h1}</h1>
+          <p class="mt-1 font-mono text-[11px] tracking-normal text-mute uppercase sm:text-xs sm:tracking-wide">
+            {[`Surah ${data.surah}`, `${m.verses} verses`, place, `Juz ${juz}`].map((part, i) => (
+              <>{i > 0 && ' · '}<span class="whitespace-nowrap">{part}</span></>
+            ))}
+          </p>
+        </div>
+      </div>
+      {links.length > 0 && (
+        <nav aria-label="Surah Yasin pages" class="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul class="flex items-center gap-1.5 whitespace-nowrap">
+            {links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  aria-current={l.href === here ? 'page' : undefined}
+                  class="inline-flex h-7 items-center rounded-pill border border-hairline px-2.5 text-xs text-body transition-colors hover:border-ink/30 hover:text-ink aria-[current=page]:border-primary aria-[current=page]:text-ink"
+                >{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <slot />
+    </div>
+  </div>
+</section>

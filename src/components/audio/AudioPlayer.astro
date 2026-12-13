@@ -1,0 +1,91 @@
+---
+// Sticky bottom audio bar. Fixed position, so it never shifts the layout;
+// SurahLayout adds bottom padding so it never covers the last verse or footer.
+import { DEFAULT_RECITER, RECITERS } from '../../config/audio';
+
+interface Props {
+  surah: number;
+  surahName: string;
+  verses: number;
+  globalAyahStart: number;
+}
+
+const { surah, surahName, verses, globalAyahStart } = Astro.props;
+const select =
+  'h-10 rounded-sm border border-hairline bg-elevated px-2 text-sm text-ink';
+const toggle =
+  'btn btn-ghost h-10 min-h-10 px-3 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary';
+---
+<section
+  data-player
+  data-surah={surah}
+  data-surah-name={surahName}
+  data-verses={verses}
+  data-global-start={globalAyahStart}
+  aria-label="Audio player"
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-elevated/95 backdrop-blur supports-[backdrop-filter]:bg-elevated/85"
+>
+  <div class="h-0.5 bg-hairline" aria-hidden="true"><div data-progress class="h-full w-0 bg-primary transition-[width]"></div></div>
+  <div class="container-page flex h-16 items-center gap-2">
+    <button type="button" class="icon-btn" data-p="prev" aria-label="Previous verse">
+      <svg class="size-5" aria-hidden="true"><use href="#i-prev" /></svg>
+    </button>
+    <button type="button" class="icon-btn size-12 bg-primary text-on-primary hover:bg-primary hover:opacity-90" data-p="toggle" aria-label="Play">
+      <svg class="size-5" data-icon="play" aria-hidden="true"><use href="#i-play" /></svg>
+      <svg class="hidden size-5" data-icon="pause" aria-hidden="true"><use href="#i-pause" /></svg>
+    </button>
+    <button type="button" class="icon-btn" data-p="next" aria-label="Next verse">
+      <svg class="size-5" aria-hidden="true"><use href="#i-next" /></svg>
+    </button>
+
+    <div class="min-w-0 flex-1 ps-1">
+      <p class="truncate text-label text-ink" data-now aria-live="polite">Surah {surahName}</p>
+      <p class="truncate text-xs text-mute" data-now-reciter></p>
+    </div>
+
+    <!-- Wide screens: options inline. Narrow screens: in a popover. -->
+    <div class="hidden items-center gap-2 lg:flex" data-options-inline></div>
+    <button type="button" class="icon-btn lg:hidden" popovertarget="player-options" aria-label="Audio options: reciter, speed, repeat">
+      <svg class="size-5" aria-hidden="true"><use href="#i-more" /></svg>
+    </button>
+  </div>
+
+  <div
+    id="player-options"
+    popover
+    class="fixed inset-x-0 top-auto bottom-20 mx-auto w-[min(24rem,calc(100%-2rem))] rounded-lg border border-hairline bg-elevated p-5 shadow-float"
+  >
+    <div data-options class="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-2">
+      <label class="flex flex-col gap-1.5 text-label text-ink lg:flex-row lg:items-center lg:gap-2">
+        <span class="lg:sr-only">Reciter</span>
+        <select data-p="reciter" class={select}>
+          {RECITERS.map((r) => (
+            <option value={r.id} selected={r.id === DEFAULT_RECITER}>{r.name}{r.style === 'Mujawwad' ? ' (Mujawwad)' : ''}</option>
+          ))}
+        </select>
+      </label>
+      <label class="flex flex-col gap-1.5 text-label text-ink lg:flex-row lg:items-center lg:gap-2">
+        <span class="lg:sr-only">Speed</span>
+        <select data-p="rate" class={select}>
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </label>
+      <div class="flex gap-2">
+        <button type="button" class={toggle} data-p="repeat" aria-pressed="false">
+          <svg class="size-4" aria-hidden="true"><use href="#i-repeat" /></svg> Repeat verse
+        </button>
+        <button type="button" class={toggle} data-p="follow" aria-pressed="true">Follow along</button>
+      </div>
+    </div>
+  </div>
+
+  <audio data-a preload="none"></audio>
+  <audio data-b preload="none"></audio>
+</section>
+
+<script>
+  import '../../scripts/player';
+</script>

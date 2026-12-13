@@ -1,0 +1,34 @@
+---
+// Continuous Arabic text like a printed mushaf page: Amiri Quran, verse-end
+// markers, no translation. Real HTML text, one block per ruku.
+// Each verse-end marker links to that verse with its translation.
+import { toArabicDigits } from '../../lib/format';
+import type { SurahData } from '../../lib/surahs';
+import ArabicText from './ArabicText.astro';
+
+interface Props {
+  data: SurahData;
+}
+const { data } = Astro.props;
+const starts = data.meta.rukuStarts;
+const sections = starts.map((from, i) => data.verses.filter((v) => v.n >= from && v.n < (starts[i + 1] ?? Infinity)));
+---
+<div data-mushaf-list class="mushaf">
+  {sections.map((verses, i) => (
+    <>
+      {i > 0 && <p class="eyebrow flex items-center gap-3 py-2 before:h-px before:flex-1 before:bg-hairline after:h-px after:flex-1 after:bg-hairline">Ruku {i + 1}</p>}
+      <p lang="ar" dir="rtl" class="mushaf-text" data-mushaf-section>
+        {verses.map((v) => (
+          <>
+            <span id={`m-${v.n}`} data-m={v.n}><span data-mushaf-ar data-n={v.n}><ArabicText text={v.ar} /></span>{'\u00a0'}<a
+                href={`#verse-${v.n}`}
+                data-to-verse={v.n}
+                class="ayah-end"
+                aria-label={`End of verse ${v.n}. Show verse ${v.n} with translation`}
+              >{'۝' + toArabicDigits(v.n)}</a></span>{' '}
+          </>
+        ))}
+      </p>
+    </>
+  ))}
+</div>
