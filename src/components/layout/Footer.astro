@@ -34,7 +34,11 @@ const year = new Date().getFullYear();
         Quran text: <a class="underline hover:text-ink" href="https://tanzil.net/" rel="noopener">Tanzil Project</a>
         (Uthmani, CC BY 3.0), shown verbatim.
       </p>
-      <p>&copy; {year} {SITE.name}</p>
+      <p class="flex flex-wrap items-center gap-x-4">
+        <!-- Shown by ConsentBanner only where analytics runs (the live site). -->
+        <button type="button" data-consent-open hidden class="min-h-6 underline hover:text-ink">Cookie settings</button>
+        <span>&copy; {year} {SITE.name}</span>
+      </p>
     </div>
   </div>
 </footer>

@@ -59,6 +59,14 @@ export const SITE = {
     : DESCRIPTION_FULL.replace(' translation, transliteration and', ' translation and'),
 } as const;
 
+// Google Analytics 4. Loaded only on the live hosts below (never on localhost,
+// previews or workers.dev), after the page has loaded, with Google Consent Mode
+// v2. See src/components/layout/Analytics.astro and the privacy policy.
+export const ANALYTICS = {
+  ga4: 'G-4V65FYBQ1C',
+  hosts: ['surahyasinfull.com', 'www.surahyasinfull.com'],
+} as const;
+
 export type NavItem = { label: string; href: string };
 
 export const NAV: NavItem[] = [

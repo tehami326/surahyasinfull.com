@@ -1,7 +1,7 @@
 ---
 import { PAGES } from '../../config/seo';
 import ProseLayout from '../../layouts/ProseLayout.astro';
-import { ADS, SITE } from '../../config/site';
+import { ADS, ANALYTICS, SITE } from '../../config/site';
 import { AUDIO_HOSTS } from '../../config/audio';
 import { LEGAL_UPDATED } from '../../config/legal';
 
@@ -13,8 +13,9 @@ const audioHosts = Object.values(AUDIO_HOSTS).map((h) => new URL(h.base).hostnam
 >
   <p>
     This policy explains what happens to your information when you use {SITE.url.replace('https://', '')} (“the
-    site”). In short: you do not need an account, we do not ask for your name or email address, and your reading
-    settings stay on your own device.
+    site”). In short: you do not need an account, we do not ask for your name or email address, your reading
+    settings stay on your own device, and we use Google Analytics to count visits, only with your consent where the
+    law requires it.
   </p>
 
   <h2>Information stored on your device</h2>
@@ -26,7 +27,8 @@ const audioHosts = Object.values(AUDIO_HOSTS).map((h) => new URL(h.base).hostnam
     <li>light or dark theme;</li>
     <li>reading settings, such as the translation language, Arabic font and text sizes;</li>
     <li>the last verse you read, so the site can offer to take you back to it;</li>
-    <li>your chosen reciter and playback speed.</li>
+    <li>your chosen reciter and playback speed;</li>
+    <li>whether you accepted or rejected analytics cookies.</li>
   </ul>
   <p>You can delete this information at any time by clearing your browser’s site data for this site.</p>
 
@@ -37,9 +39,49 @@ const audioHosts = Object.values(AUDIO_HOSTS).map((h) => new URL(h.base).hostnam
     Nothing is downloaded from them until you press play. Their own privacy practices apply to those requests.
   </p>
 
+  <h2>Analytics</h2>
+  <p id="analytics">
+    We use Google Analytics 4 (measurement ID {ANALYTICS.ga4}), a service of Google, to understand how the site is used:
+    for example, how many people visit, which pages and verses they read, which country and type of device they use,
+    and how they arrived. This helps us improve the site. We use it only to see totals and trends; we do not use it to
+    identify you, and we do not combine it with any other information about you.
+  </p>
+  <ul>
+    <li>
+      <strong>What is collected:</strong> pages viewed, time and date, approximate location (country or city, from your
+      IP address, which Google Analytics does not store), browser, device type, screen size and the website that sent
+      you here. Google Analytics sets cookies whose names begin with <code>_ga</code> to tell visits apart; they expire
+      after up to two years.
+    </li>
+    <li>
+      <strong>No advertising:</strong> advertising features, Google signals and ad personalisation are turned off. Data
+      is not used to show you ads.
+    </li>
+    <li>
+      <strong>Your consent:</strong> visitors in the European Economic Area, the United Kingdom and Switzerland are asked
+      first. Until you accept, no Analytics cookies are set. If your device is set to a European time zone, Google
+      Analytics is not loaded at all until you accept.
+    </li>
+    <li>
+      <strong>Changing your mind:</strong> use “Cookie settings” at the bottom of any page to accept or reject at any
+      time. Rejecting removes the Analytics cookies this site set. You can also block cookies in your browser or install
+      the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out add-on</a>.
+    </li>
+    <li>
+      <strong>Where it goes:</strong> Google processes this data on our behalf and may process it outside your country,
+      including in the United States. See{' '}
+      <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>{' '}
+      and <a href="https://policies.google.com/privacy" rel="noopener">Google’s privacy policy</a>.
+    </li>
+    <li>
+      <strong>Legal basis (EEA/UK):</strong> your consent. Where consent is not required by law, our legitimate interest in
+      understanding and improving the site.
+    </li>
+  </ul>
+
   <h2>Hosting</h2>
   <p>
-    The site is hosted on Cloudflare Pages. To deliver pages and protect the site from abuse, Cloudflare processes
+    The site is hosted on Cloudflare. To deliver pages and protect the site from abuse, Cloudflare processes
     technical information such as your IP address, browser type and the pages requested. See{' '}
     <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare’s privacy policy</a>.
   </p>
@@ -61,10 +103,9 @@ const audioHosts = Object.values(AUDIO_HOSTS).map((h) => new URL(h.base).hostnam
     </>
   ) : (
     <>
-      <h2>Advertising and analytics</h2>
+      <h2>Advertising</h2>
       <p>
-        The site currently shows no ads and uses no analytics or tracking tools. If this changes, this policy will be
-        updated before the change takes effect.
+        The site currently shows no ads. If this changes, this policy will be updated before the change takes effect.
       </p>
     </>
   )}
@@ -75,8 +116,16 @@ const audioHosts = Object.values(AUDIO_HOSTS).map((h) => new URL(h.base).hostnam
     where you share or what you paste.
   </p>
 
+  <h2>Your rights</h2>
+  <p>
+    Depending on where you live, you may have the right to access, correct or delete personal data about you, to object
+    to its use, and to withdraw consent at any time. As we cannot identify you from analytics data, the quickest way to
+    stop it being collected is “Cookie settings” or your browser settings. For anything else, contact us using the address
+    below. If you are in the EEA or UK, you may also complain to your local data protection authority.
+  </p>
+
   <h2>Children</h2>
-  <p>The site does not knowingly collect personal information from anyone, including children.</p>
+  <p>The site does not knowingly collect personal information from children, and asks for nothing that identifies anyone.</p>
 
   <h2>Changes to this policy</h2>
   <p>We will post any changes on this page and update the date at the top.</p>

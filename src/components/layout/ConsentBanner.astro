@@ -1,0 +1,48 @@
+---
+// Analytics consent banner. Hidden by default; shown only on the live site
+// (when the Analytics head script has set window.syConsent) to visitors in a
+// European time zone who have not chosen yet, or to anyone who opens
+// "Cookie settings" in the footer. No layout shift: it is position: fixed.
+import { ANALYTICS } from '../../config/site';
+const enabled = import.meta.env.PROD && /^G-[A-Z0-9]{6,}$/.test(ANALYTICS.ga4);
+---
+{enabled && (
+  <div id="consent" role="region" aria-labelledby="consent-title" hidden
+    class="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-md border border-hairline bg-elevated p-4 shadow-[0_8px_30px_rgb(0_0_0/0.18)] sm:inset-x-6 sm:bottom-6 sm:p-5">
+    <h2 id="consent-title" class="text-base font-semibold text-ink">Help us improve the site?</h2>
+    <p class="mt-1.5 text-sm leading-6">
+      We’d like to use Google Analytics cookies to count visits and see which pages are read, so we can improve them. No
+      ads, and nothing is used to identify you. You can change this any time under “Cookie settings”.{' '}
+      <a href="/privacy-policy/#analytics" class="text-link underline underline-offset-2">Privacy policy</a>
+    </p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <!-- Equal weight: rejecting must be as easy as accepting. -->
+      <button type="button" class="btn btn-ghost btn-pill h-10 min-w-28 px-5" data-consent="granted">Accept</button>
+      <button type="button" class="btn btn-ghost btn-pill h-10 min-w-28 px-5" data-consent="denied">Reject</button>
+    </div>
+  </div>
+)}
+
+<script>
+  type Consent = { europe: boolean; choice: string | null; set: (v: 'granted' | 'denied') => void };
+  const c = (window as unknown as { syConsent?: Consent }).syConsent;
+  const box = document.getElementById('consent');
+  if (c && box) {
+    // Focus moves into the banner only when the visitor opened it themselves.
+    const show = (focus = false) => {
+      box.hidden = false;
+      if (focus) box.querySelector<HTMLButtonElement>('[data-consent]')?.focus({ preventScroll: true });
+    };
+    box.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+      b.addEventListener('click', () => {
+        c.set(b.dataset.consent as 'granted' | 'denied');
+        box.hidden = true;
+      }),
+    );
+    document.querySelectorAll<HTMLElement>('[data-consent-open]').forEach((el) => {
+      el.hidden = false;
+      el.addEventListener('click', () => show(true));
+    });
+    if (c.europe && !c.choice) show();
+  }
+</script>

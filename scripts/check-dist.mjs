@@ -135,6 +135,17 @@ for (const file of await htmlFiles(dist)) {
     if (!m[0].includes('dir="rtl"')) fail(`lang="${m[1]}" element without dir="rtl"`);
   }
 
+  // Google Analytics: on every page except the self-contained 500 page; consent
+  // defaults before config; gtag.js never in the HTML (loaded later by script).
+  if (rel !== '500.html') {
+    const n = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].filter((m) => m[1].includes('G-4V65FYBQ1C')).length;
+    if (n !== 1) fail(`Analytics ID appears ${n} times (expected 1)`);
+    const consent = html.indexOf("'consent', 'default'"), config = html.indexOf("gtag('config'");
+    if (consent < 0 || config < 0 || consent > config) fail('Consent Mode defaults must come before gtag config');
+    if (!html.includes('cfg.hosts.indexOf(location.hostname)')) fail('Analytics is not limited to the live hosts');
+    if (!html.includes('id="consent"') || !html.includes('data-consent-open')) fail('consent banner or Cookie settings link missing');
+  } else if (/G-4V65FYBQ1C|googletagmanager/.test(html)) fail('500 page must not load Analytics');
+  if (/<script[^>]+src="https:\/\/www\.googletagmanager/.test(html)) fail('gtag.js must not be loaded directly in the HTML');
   if (!is404) await seoChecks(rel, html, title, desc, fail);
 }
 

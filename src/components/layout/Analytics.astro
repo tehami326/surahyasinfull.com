@@ -1,0 +1,81 @@
+---
+// Google Analytics 4 with Google Consent Mode v2. Goes in <head>, after
+// HeadBootstrap. Only in production builds, and the script itself returns
+// early unless the page is served from a live host (ANALYTICS.hosts).
+//
+// Consent:
+// - Ads storage is always denied (the site shows no ads).
+// - EEA, UK and Switzerland (Google decides by IP): analytics cookies denied
+//   until the visitor accepts ("region" default below).
+// - Visitors whose device time zone is in Europe see the consent banner, and
+//   gtag.js is not loaded at all until they accept.
+// - Elsewhere analytics is on, and the footer's "Cookie settings" lets anyone
+//   turn it off. The choice is kept in localStorage "sy:consent".
+// Speed: gtag.js is fetched only after the load event, when the browser is idle.
+import { ANALYTICS } from '../../config/site';
+
+const EEA_UK_CH = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
+const cfg = { id: ANALYTICS.ga4, hosts: ANALYTICS.hosts, regions: EEA_UK_CH };
+const enabled = import.meta.env.PROD && /^G-[A-Z0-9]{6,}$/.test(ANALYTICS.ga4);
+---
+{enabled && (
+  <script is:inline define:vars={{ cfg }}>
+    (function () {
+      if (cfg.hosts.indexOf(location.hostname) < 0) return;
+      var w = window, d = document;
+      w.dataLayer = w.dataLayer || [];
+      function gtag() { w.dataLayer.push(arguments); }
+      w.gtag = gtag;
+
+      var choice = null;
+      try { choice = localStorage.getItem('sy:consent'); } catch (e) {}
+      if (choice !== 'granted' && choice !== 'denied') choice = null;
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var europe = /^(Europe\/|Arctic\/Longyearbyen|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(tz);
+
+      var never = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+      gtag('consent', 'default', Object.assign({ analytics_storage: 'granted', wait_for_update: 500 }, never));
+      gtag('consent', 'default', Object.assign({ analytics_storage: 'denied', region: cfg.regions }, never));
+      if (choice) gtag('consent', 'update', { analytics_storage: choice });
+      gtag('js', new Date());
+      gtag('config', cfg.id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+
+      var loaded = false;
+      function load() {
+        if (loaded) return;
+        loaded = true;
+        var s = d.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + cfg.id;
+        d.head.appendChild(s);
+      }
+      function later() {
+        var go = function () { (w.requestIdleCallback || setTimeout)(load, { timeout: 3000 }); };
+        if (d.readyState === 'complete') go(); else w.addEventListener('load', go, { once: true });
+      }
+      // Banner and footer link use this (src/components/layout/ConsentBanner.astro).
+      w.syConsent = {
+        europe: europe,
+        choice: choice,
+        set: function (v) {
+          this.choice = v;
+          try { localStorage.setItem('sy:consent', v); } catch (e) {}
+          gtag('consent', 'update', { analytics_storage: v });
+          if (v === 'granted') load();
+          else {
+            // Remove Analytics cookies already set on this site.
+            d.cookie.split(';').forEach(function (c) {
+              var n = c.split('=')[0].trim();
+              if (/^_ga/.test(n)) ['', '.' + location.hostname.replace(/^www\./, '')].forEach(function (dom) {
+                d.cookie = n + '=; Max-Age=0; path=/' + (dom ? '; domain=' + dom : '');
+              });
+            });
+          }
+        },
+      };
+      // In Europe nothing is loaded until the visitor accepts.
+      if (!europe || choice === 'granted') later();
+    })();
+  </script>
+)}

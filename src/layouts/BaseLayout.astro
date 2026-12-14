@@ -3,6 +3,8 @@ import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { ADS, SITE, adsOn } from '../config/site';
 import HeadBootstrap from '../components/layout/HeadBootstrap.astro';
+import Analytics from '../components/layout/Analytics.astro';
+import ConsentBanner from '../components/layout/ConsentBanner.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
@@ -84,6 +86,7 @@ const ld = noindex ? [] : [websiteSchema(), ...(seo ? [webPageSchema(seo)] : [])
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <HeadBootstrap />
+    <Analytics />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -141,5 +144,6 @@ const ld = noindex ? [] : [websiteSchema(), ...(seo ? [webPageSchema(seo)] : [])
       <slot />
     </main>
     <Footer />
+    <ConsentBanner />
   </body>
 </html>
